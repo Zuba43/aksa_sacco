@@ -2168,7 +2168,7 @@ SACCO{% endblock %} {% block extra_head %}
             <datalist id="historyMemberDatalist">
               {% for m in all_members|default([]) %}
               <option
-                value="{{ m.fname }} {{ m.lname }} (@{{ m.username }})"
+                value="{{ m.fname }} {{ m.lname }}"
                 data-member-id="{{ m.id }}"
               ></option>
               {% endfor %}
@@ -2186,7 +2186,7 @@ SACCO{% endblock %} {% block extra_head %}
               <option value="all" selected>All Members</option>
               {% for m in all_members|default([]) %}
               <option value="{{ m.id }}">
-                {{ m.fname }} {{ m.lname }} (@{{ m.username }})
+                {{ m.fname }} {{ m.lname }}
               </option>
               {% endfor %}
             </select>
@@ -2772,18 +2772,18 @@ SACCO{% endblock %} {% block extra_head %}
                     <td class="fw-bold">
                       {{ exp.title }} {% if u %}
                       <small class="text-muted d-block"
-                        >Recorded by: {{ u.fname }} {{ u.lname }} (@{{
+                        > By: (@{{
                         u.username }})</small
                       >
                       {% endif %}
                     </td>
                     <td>
                       <span class="badge bg-danger bg-opacity-10 text-danger"
-                        >{{ exp.category or 'Administrative' }}</span
+                        >{{ exp.category}}</span
                       >
                     </td>
                     <td>
-                      {{ exp.date_recorded.strftime('%Y-%m-%d %H:%M') if
+                      {{ exp.date_recorded.strftime('%Y-%m-%d') if
                       exp.date_recorded else 'N/A' }}
                     </td>
                     <td class="text-end fw-bold text-danger">
