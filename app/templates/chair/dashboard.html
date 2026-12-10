@@ -5,6 +5,92 @@ endblock %} {% block content %}
     padding-bottom: 6.5rem;
   }
 
+  /* Profile & Savings Summary Card (Matches Reference) */
+  .chair-savings-hero {
+    background: linear-gradient(135deg, #6b5ce7 0%, #5848d6 55%, #4938c4 100%);
+    color: #ffffff;
+    border-radius: 22px;
+    box-shadow: 0 12px 28px rgba(73, 56, 196, 0.25);
+  }
+
+  .chair-avatar-ring {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.16);
+    flex-shrink: 0;
+  }
+
+  .chair-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .chair-hero-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+    text-decoration: none;
+  }
+
+  .chair-hero-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+    color: #ffffff;
+  }
+
+  .chair-eye-btn {
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    padding: 2px 6px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .chair-eye-btn:hover {
+    color: #ffffff;
+  }
+
+  .chair-quick-tile {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    width: 100%;
+    transition:
+      background 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .chair-quick-tile:hover {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .chair-quick-tile i {
+    font-size: 1.15rem;
+  }
+
   /* Dark / Light Theme Support */
   body.aksa-dark-theme {
     background-color: #11131a !important;
@@ -122,6 +208,12 @@ endblock %} {% block content %}
   }
 </style>
 
+{% set user_savings_val = current_user_savings|default(0.0)|float %} {% set
+est_dividend_val = user_savings_val * 0.05 %} {% set avatar_file =
+current_user.profile_pic if current_user.profile_pic is defined and
+current_user.profile_pic else (current_user.avatar if current_user.avatar is
+defined and current_user.avatar else none) %}
+
 <div class="container-fluid py-4 px-3 px-md-4 chair-dashboard-wrapper">
   <!-- MAIN CHAIRMAN CONTENT AREA -->
   <div class="row justify-content-center">
@@ -133,27 +225,148 @@ endblock %} {% block content %}
         <div>
           <h3 class="fw-bold mb-1 fs-4 fs-md-3">
             <i class="bi bi-award text-primary me-2"></i>Executive Portal
-            (Chairman)
           </h3>
           <p class="text-muted small mb-0">
             Executive SACCO governance, high-level loan approvals, role
             management, and institutional oversight.
           </p>
         </div>
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-          <!-- Theme Selection Button -->
-          <button
-            type="button"
-            class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-2 fw-semibold js-theme-toggle"
-            title="Switch Light / Dark Theme"
-          >
-            <i class="bi bi-moon-stars-fill js-theme-icon me-1"></i>
-            <span class="js-theme-label">Dark Mode</span>
-          </button>
+      </div>
 
-          <span class="badge bg-dark px-3 py-2 fs-6 rounded-pill">
-            <i class="bi bi-shield-lock me-1"></i> Chairman Privileges
-          </span>
+      <!-- Profile & Account Savings Summary Card -->
+      <div class="chair-savings-hero p-4 mb-4">
+        <div
+          class="d-flex justify-content-between align-items-center gap-3 mb-3"
+        >
+          <div class="d-flex align-items-center gap-3">
+            <div class="chair-avatar-ring">
+              {% if avatar_file %}
+              <img
+                src="{{ url_for('static', filename='uploads/profiles/' ~ avatar_file) if '/' not in avatar_file else url_for('static', filename=avatar_file) }}"
+                alt="{{ current_user.fname }} {{ current_user.lname }}"
+                class="chair-avatar-img"
+              />
+              {% else %}
+              <div
+                class="w-100 h-100 d-flex align-items-center justify-content-center fw-bold fs-5 text-white"
+              >
+                {{ (current_user.fname[:1] if current_user.fname else 'C') }}{{
+                (current_user.lname[:1] if current_user.lname else '') }}
+              </div>
+              {% endif %}
+            </div>
+            <div>
+              <div class="small text-white-50">Good morning</div>
+              <div class="fw-bold fs-5 lh-sm">
+                {{ current_user.fname }} {{ current_user.lname }} &#128075;
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            <button
+              type="button"
+              class="chair-hero-icon-btn"
+              data-bs-toggle="modal"
+              data-bs-target="#viewSavingsModal"
+              title="My Wallet"
+            >
+              <i class="bi bi-wallet2"></i>
+            </button>
+            <button
+              type="button"
+              class="chair-hero-icon-btn js-theme-toggle"
+              title="Toggle Theme"
+            >
+              <i class="bi bi-brightness-high js-theme-icon"></i>
+            </button>
+            {% if url_for('auth.logout') is defined %}
+            <a
+              href="{{ url_for('auth.logout') }}"
+              class="chair-hero-icon-btn"
+              title="Sign Out"
+            >
+              <i class="bi bi-box-arrow-right"></i>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="small text-white-50 mb-1">Total Accumulated Savings</div>
+          <div class="d-flex align-items-center gap-2">
+            <span
+              class="fs-2 fw-bold"
+              id="chairSavingsSummaryAmount"
+              data-raw-savings="UGX {{ '{:,.2f}'.format(user_savings_val) }}"
+            >
+              UGX {{ "{:,.2f}".format(user_savings_val) }}
+            </span>
+            <button
+              type="button"
+              class="chair-eye-btn"
+              id="chairToggleSavingsEye"
+              title="Toggle savings visibility"
+            >
+              <i class="bi bi-eye-slash fs-5" id="chairSavingsEyeIcon"></i>
+            </button>
+          </div>
+          <div class="small text-white-75 mt-1">
+            Est. Dividend &amp; Projected Profits (5%):
+            <strong
+              id="chairDividendSummaryAmount"
+              data-raw-dividend="UGX {{ '{:,.2f}'.format(est_dividend_val) }}"
+            >
+              UGX {{ "{:,.2f}".format(est_dividend_val) }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-3">
+            <button
+              type="button"
+              class="chair-quick-tile"
+              data-bs-toggle="modal"
+              data-bs-target="#saveFridayModal"
+            >
+              <i class="bi bi-arrow-up-right"></i>
+              <span>Save</span>
+            </button>
+          </div>
+          <div class="col-3">
+            <button
+              type="button"
+              class="chair-quick-tile"
+              data-bs-toggle="modal"
+              data-bs-target="#applyLoanModal"
+            >
+              <i class="bi bi-arrow-down-left"></i>
+              <span>Loan</span>
+            </button>
+          </div>
+          <div class="col-3">
+            <button
+              type="button"
+              class="chair-quick-tile"
+              data-bs-toggle="modal"
+              data-bs-target="#repayLoanModal"
+            >
+              <i class="bi bi-plus-lg"></i>
+              <span>Repay</span>
+            </button>
+          </div>
+          <div class="col-3">
+            <button
+              type="button"
+              class="chair-quick-tile"
+              data-bs-toggle="modal"
+              data-bs-target="#chairQuickMenuModal"
+            >
+              <i class="bi bi-three-dots"></i>
+              <span>More</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1644,6 +1857,32 @@ endblock %} {% block content %}
     if (selectDarkBtn) {
       selectDarkBtn.addEventListener("click", () => applyChairTheme("dark"));
     }
+  })();
+
+  // Savings Summary Eye Toggle
+  (function () {
+    const toggleBtn = document.getElementById("chairToggleSavingsEye");
+    const savingsEl = document.getElementById("chairSavingsSummaryAmount");
+    const dividendEl = document.getElementById("chairDividendSummaryAmount");
+    const eyeIcon = document.getElementById("chairSavingsEyeIcon");
+    if (!toggleBtn || !savingsEl) return;
+
+    let hidden = false;
+    toggleBtn.addEventListener("click", function () {
+      hidden = !hidden;
+      const rawSavings = savingsEl.getAttribute("data-raw-savings") || "";
+      const rawDividend = dividendEl
+        ? dividendEl.getAttribute("data-raw-dividend") || ""
+        : "";
+
+      savingsEl.textContent = hidden ? "UGX ••••••••" : rawSavings;
+      if (dividendEl) {
+        dividendEl.textContent = hidden ? "UGX ••••••••" : rawDividend;
+      }
+      if (eyeIcon) {
+        eyeIcon.className = hidden ? "bi bi-eye fs-5" : "bi bi-eye-slash fs-5";
+      }
+    });
   })();
 
   // Floating Pill Dock Active State & Home Scroll
