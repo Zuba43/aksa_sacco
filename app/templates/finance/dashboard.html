@@ -2868,7 +2868,9 @@ SACCO{% endblock %} {% block extra_head %}
         <div class="modal-body p-4 text-start">
           <div class="row g-3">
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Loan Type</label>
+              <label for="editLoanType" class="form-label small fw-semibold">
+                Loan Type
+              </label>
               <select
                 name="loan_type"
                 id="editLoanType"
@@ -2879,7 +2881,9 @@ SACCO{% endblock %} {% block extra_head %}
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">Status</label>
+              <label for="editLoanStatus" class="form-label small fw-semibold">
+                Status
+              </label>
               <select
                 name="status"
                 id="editLoanStatus"
@@ -2894,9 +2898,12 @@ SACCO{% endblock %} {% block extra_head %}
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold"
-                >Principal Requested (UGX)</label
+              <label
+                for="editAmountRequested"
+                class="form-label small fw-semibold"
               >
+                Principal Requested (UGX)
+              </label>
               <input
                 type="number"
                 step="0.01"
@@ -2907,7 +2914,12 @@ SACCO{% endblock %} {% block extra_head %}
               />
             </div>
             <div class="col-md-3">
-              <label class="form-label small fw-semibold">Interest (%)</label>
+              <label
+                for="editInterestRate"
+                class="form-label small fw-semibold"
+              >
+                Interest (%)
+              </label>
               <input
                 type="number"
                 step="0.1"
@@ -2918,7 +2930,12 @@ SACCO{% endblock %} {% block extra_head %}
               />
             </div>
             <div class="col-md-3">
-              <label class="form-label small fw-semibold">Tenure (Mo)</label>
+              <label
+                for="editTenureMonths"
+                class="form-label small fw-semibold"
+              >
+                Tenure (Mo)
+              </label>
               <input
                 type="number"
                 min="1"
@@ -2930,9 +2947,12 @@ SACCO{% endblock %} {% block extra_head %}
               />
             </div>
             <div class="col-12">
-              <label class="form-label small fw-semibold"
-                >Amount Repaid (UGX)</label
+              <label
+                for="editAmountRepaid"
+                class="form-label small fw-semibold"
               >
+                Amount Repaid (UGX)
+              </label>
               <input
                 type="number"
                 step="0.01"
@@ -2966,8 +2986,8 @@ SACCO{% endblock %} {% block extra_head %}
     <div class="modal-content border-0 shadow">
       <div class="modal-header bg-danger text-white">
         <h5 class="modal-title fs-6 fw-bold">
-          <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Loan
-          Deletion
+          <i class="bi bi-trash me-2"></i>Delete Loan —
+          <span id="deleteLoanBorrowerName">Borrower</span>
         </h5>
         <button
           type="button"
@@ -2985,17 +3005,13 @@ SACCO{% endblock %} {% block extra_head %}
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <input type="hidden" name="loan_id" id="deleteLoanIdInput" />
         <div class="modal-body p-4 text-start">
-          <p class="mb-2">Are you sure you want to delete this loan record?</p>
-          <ul class="text-muted small mb-0 ps-3">
-            <li>
-              <strong>Borrower:</strong>
-              <span id="deleteLoanBorrowerName">Borrower</span>
-            </li>
-            <li>
-              <strong>Outstanding Balance:</strong> UGX
-              <span id="deleteLoanBalanceText">0</span>
-            </li>
-          </ul>
+          <p class="mb-2">
+            Are you sure you want to permanently delete this loan record?
+          </p>
+          <p class="small text-muted mb-0">
+            Remaining Balance:
+            <strong class="text-danger" id="deleteLoanBalanceText">0</strong>
+          </p>
         </div>
         <div class="modal-footer bg-light">
           <button
@@ -3013,6 +3029,7 @@ SACCO{% endblock %} {% block extra_head %}
     </div>
   </div>
 </div>
+{% endif %}
 
 <!-- 1. Savings Modals Loop -->
 {% for item in all_savings_transactions|default([]) %} {% set s = item[0] %} {%
@@ -3367,7 +3384,7 @@ loan.amount_repaid > 0 %}
     </div>
   </div>
 </div>
-{% endfor %} {% endif %} {% endblock %} {% block extra_scripts %}
+{% endfor %} {% endblock %} {% block extra_scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
@@ -3561,12 +3578,26 @@ loan.amount_repaid > 0 %}
     }
 
     if (amountReqEl) {
-      amountReqEl.addEventListener("input", autoFillRepaidFromPrincipal);
+      amountReqEl.addEventListener("input", function () {
+        if (
+          statusSelectEl &&
+          statusSelectEl.value === "Fully Paid" &&
+          !amountRepaidManuallyEdited
+        ) {
+          autoFillRepaidFromPrincipal();
+        }
+      });
     }
 
     if (interestRateEl) {
       interestRateEl.addEventListener("input", function () {
-        if (!amountRepaidManuallyEdited) autoFillRepaidFromPrincipal();
+        if (
+          statusSelectEl &&
+          statusSelectEl.value === "Fully Paid" &&
+          !amountRepaidManuallyEdited
+        ) {
+          autoFillRepaidFromPrincipal();
+        }
       });
     }
 
@@ -3575,7 +3606,13 @@ loan.amount_repaid > 0 %}
         if (interestRateEl) {
           interestRateEl.value = this.value === "emergency" ? "7.0" : "10.0";
         }
-        if (!amountRepaidManuallyEdited) autoFillRepaidFromPrincipal();
+        if (
+          statusSelectEl &&
+          statusSelectEl.value === "Fully Paid" &&
+          !amountRepaidManuallyEdited
+        ) {
+          autoFillRepaidFromPrincipal();
+        }
       });
     }
 
@@ -3914,12 +3951,10 @@ loan.amount_repaid > 0 %}
           }
         }
 
-        // Allow native HTML5 validation to report invalid fields before locking
         if (!savingsForm.checkValidity()) {
           return;
         }
 
-        // Block duplicate submissions while the first request is in flight
         if (savingsForm.dataset.submitting === "true") {
           e.preventDefault();
           if (processingAlertEl) processingAlertEl.classList.remove("d-none");
@@ -3970,7 +4005,7 @@ loan.amount_repaid > 0 %}
       });
     }
 
-    // 2B. Transaction History Modal Single-Day + Single-Individual All-Dates Savings Ledger
+    // 2B & 2C. Transaction History Modal (Expenses Always All-Dates + Savings Single-Day / Member Ledger)
     const historyModal = document.getElementById("transactionHistoryModal");
     const historyDayInput = document.getElementById("historyDayFilter");
     const historyMemberSearch = document.getElementById("historyMemberSearch");
@@ -3982,9 +4017,11 @@ loan.amount_repaid > 0 %}
 
     const expenseLimitSelect = document.getElementById("expenseLimitSelect");
     const expenseLimitStatusText = document.getElementById("expenseLimitStatusText");
+    const allExpensesTabPane = document.getElementById("allExpensesTab");
 
     let showAllDates = false;
     let personLedgerBannerEl = null;
+    let expenseSummaryBannerEl = null;
 
     function getLocalTodayIso() {
       const now = new Date();
@@ -4007,12 +4044,34 @@ loan.amount_repaid > 0 %}
       return personLedgerBannerEl;
     }
 
+    function ensureExpenseSummaryBanner() {
+      if (expenseSummaryBannerEl || !allExpensesTabPane) return expenseSummaryBannerEl;
+      const tableWrapper = allExpensesTabPane.querySelector(".table-responsive");
+      if (!tableWrapper) return null;
+
+      expenseSummaryBannerEl = document.createElement("div");
+      expenseSummaryBannerEl.id = "expenseLedgerSummaryBanner";
+      expenseSummaryBannerEl.className =
+        "alert alert-danger border-danger bg-danger bg-opacity-10 py-2 px-3 mb-2 small d-none";
+      tableWrapper.parentNode.insertBefore(expenseSummaryBannerEl, tableWrapper);
+      return expenseSummaryBannerEl;
+    }
+
     function parseRowAmount(row) {
       const amountCell = row.querySelector("td.text-end");
       if (!amountCell) return 0;
       const cleaned = (amountCell.textContent || "").replace(/[^0-9.-]/g, "");
       const num = parseFloat(cleaned);
       return Number.isNaN(num) ? 0 : num;
+    }
+
+    function parseExpenseOutflowAmount(row) {
+      const cells = row.querySelectorAll("td");
+      const amountCell = cells[3] || row.querySelector("td.text-end");
+      if (!amountCell) return 0;
+      const cleaned = (amountCell.textContent || "").replace(/[^0-9.-]/g, "");
+      const num = parseFloat(cleaned);
+      return Number.isNaN(num) ? 0 : Math.abs(num);
     }
 
     function switchToSavingsTab() {
@@ -4025,13 +4084,11 @@ loan.amount_repaid > 0 %}
       }
     }
 
-    // Resolves typed search text to a single member ID when possible
     function resolveSingleMemberFromSearch() {
       if (!historyMemberSearch || !historyMemberSelect) return null;
       const typed = historyMemberSearch.value.trim().toLowerCase();
       if (!typed) return null;
 
-      // 1. Check datalist exact or partial match first
       const datalistOptions = Array.from(
         document.querySelectorAll("#historyMemberDatalist option")
       );
@@ -4042,7 +4099,6 @@ loan.amount_repaid > 0 %}
         return exactDatalist.getAttribute("data-member-id");
       }
 
-      // 2. Match against select options (full text or @username)
       const selectOptions = Array.from(historyMemberSelect.options).filter(
         (opt) => opt.value !== "all"
       );
@@ -4057,7 +4113,6 @@ loan.amount_repaid > 0 %}
       );
       if (matches.length === 1) return matches[0].value;
 
-      // 3. Fallback: match against member-id / data-member-search on savings rows
       const savingsRows = Array.from(
         document.querySelectorAll("#allSavingsTab tbody tr.history-tx-row")
       );
@@ -4090,68 +4145,80 @@ loan.amount_repaid > 0 %}
       }
 
       const resolvedId = resolveSingleMemberFromSearch();
-      if (resolvedId) {
-        historyMemberSelect.value = resolvedId;
-      } else {
-        historyMemberSelect.value = "all";
-      }
+      historyMemberSelect.value = resolvedId || "all";
     }
 
-    function applyExpenseRowLimit() {
-      const expensesPane = document.getElementById("allExpensesTab");
-      if (!expensesPane) return;
+    function syncExpensesTabState() {
+      if (!allExpensesTabPane) return;
 
       const rows = Array.from(
-        expensesPane.querySelectorAll("tbody tr.history-tx-row")
+        allExpensesTabPane.querySelectorAll("tbody tr.history-tx-row")
       );
-      const emptyRow = expensesPane.querySelector("tbody tr.history-empty-row");
+      const emptyRow = allExpensesTabPane.querySelector("tbody tr.history-empty-row");
       const rawLimit = expenseLimitSelect ? expenseLimitSelect.value : "5";
       const maxRows = rawLimit === "all" ? Infinity : parseInt(rawLimit, 10) || 5;
 
-      let matchedBeforeLimit = 0;
-      let shownAfterLimit = 0;
+      // Expenses always display across all dates (not restricted to selectedDay)
+      const matchedRows = rows.filter((row) => !row.dataset.filteredOut);
+      const matchedCount = matchedRows.length;
+      let shownCount = 0;
+      let shownOutflowTotal = 0;
 
       rows.forEach((row) => {
-        const isAlreadyHidden = row.classList.contains("d-none");
-        if (!isAlreadyHidden) {
-          matchedBeforeLimit++;
-          if (shownAfterLimit < maxRows) {
-            row.classList.remove("d-none");
-            shownAfterLimit++;
-          } else {
-            row.classList.add("d-none");
-          }
+        if (!row.dataset.filteredOut && shownCount < maxRows) {
+          row.classList.remove("d-none");
+          shownCount++;
+          shownOutflowTotal += parseExpenseOutflowAmount(row);
+        } else {
+          row.classList.add("d-none");
         }
       });
 
       if (emptyRow) {
-        emptyRow.classList.toggle("d-none", shownAfterLimit > 0);
+        emptyRow.classList.toggle("d-none", shownCount > 0);
       }
 
       if (expenseLimitStatusText) {
         if (rawLimit === "all") {
-          expenseLimitStatusText.textContent = `Showing all ${shownAfterLimit} matching expense(s).`;
+          expenseLimitStatusText.textContent = `Showing all ${shownCount} expense(s) across all dates.`;
         } else {
-          expenseLimitStatusText.textContent = `Showing ${shownAfterLimit} of ${matchedBeforeLimit} matching expense(s) (limit: Last ${maxRows}).`;
+          expenseLimitStatusText.textContent = `Showing ${shownCount} of ${matchedCount} expense(s) across all dates (limit: Last ${maxRows}).`;
         }
       }
 
-      if (
-        expensesPane.classList.contains("active") &&
-        historySummaryEl &&
-        !(historyMemberSearch && historyMemberSearch.value.trim()) &&
-        !(historyMemberSelect && historyMemberSelect.value !== "all")
-      ) {
-        const dateLabel =
-          showAllDates || !historyDayInput?.value
-            ? "All Dates"
-            : historyDayInput.value;
-        historySummaryEl.textContent = `Showing ${shownAfterLimit} record(s) in current tab for ${dateLabel} — All Members.`;
+      const banner = ensureExpenseSummaryBanner();
+      if (banner) {
+        if (shownCount > 0) {
+          const formattedOutflow = shownOutflowTotal.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+          banner.classList.remove("d-none");
+          banner.innerHTML = `
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <i class="bi bi-receipt me-1"></i>
+                <strong>Expenses Ledger (All Dates):</strong> ${
+                  rawLimit === "all" ? "All Matching" : `Last ${maxRows}`
+                }
+                <span class="badge bg-danger ms-1">${shownCount} shown</span>
+              </div>
+              <div class="fw-bold text-danger">
+                Displayed Outflow: UGX ${formattedOutflow}
+              </div>
+            </div>
+          `;
+        } else {
+          banner.classList.add("d-none");
+          banner.innerHTML = "";
+        }
       }
+
+      return shownCount;
     }
 
     function applyHistoryFilters() {
-      if (!historyModal || !historyDayInput) return;
+      if (!historyModal) return;
 
       const typedRaw = historyMemberSearch ? historyMemberSearch.value.trim() : "";
       const typedQuery = typedRaw.toLowerCase();
@@ -4159,16 +4226,17 @@ loan.amount_repaid > 0 %}
       const selectedMemberId =
         resolvedMemberId || (historyMemberSelect ? historyMemberSelect.value : "all");
 
-      // When a name is typed or a single member is selected, show ALL savings across all dates
       const isPersonSavingsLedgerMode =
         typedQuery.length > 0 || selectedMemberId !== "all";
 
-      if (!showAllDates && !historyDayInput.value && !isPersonSavingsLedgerMode) {
+      if (historyDayInput && !showAllDates && !historyDayInput.value && !isPersonSavingsLedgerMode) {
         historyDayInput.value = getLocalTodayIso();
       }
 
       const selectedDay =
-        showAllDates || isPersonSavingsLedgerMode ? "" : historyDayInput.value;
+        showAllDates || isPersonSavingsLedgerMode || !historyDayInput
+          ? ""
+          : historyDayInput.value;
 
       let activeTabShown = 0;
       let savingsMatchedCount = 0;
@@ -4176,10 +4244,11 @@ loan.amount_repaid > 0 %}
       let matchedPersonHeading = "";
 
       historyModal.querySelectorAll(".tab-pane").forEach((pane) => {
+        const isExpensesPane = pane.id === "allExpensesTab";
+        const isSavingsPane = pane.id === "allSavingsTab";
         const rows = pane.querySelectorAll("tbody tr.history-tx-row");
         const emptyRow = pane.querySelector("tbody tr.history-empty-row");
         let visibleCount = 0;
-        const isSavingsPane = pane.id === "allSavingsTab";
 
         rows.forEach((row) => {
           const rowDay = row.getAttribute("data-tx-date") || "";
@@ -4190,7 +4259,8 @@ loan.amount_repaid > 0 %}
             ""
           ).toLowerCase();
 
-          const dayMatch = !selectedDay || rowDay === selectedDay;
+          // Expenses always show across all dates; other tabs use selectedDay
+          const dayMatch = isExpensesPane || !selectedDay || rowDay === selectedDay;
 
           let individualMatch = true;
           if (selectedMemberId !== "all") {
@@ -4199,27 +4269,34 @@ loan.amount_repaid > 0 %}
             individualMatch = rowSearchText.includes(typedQuery);
           }
 
-          if (dayMatch && individualMatch) {
-            row.classList.remove("d-none");
-            visibleCount++;
+          const matches = dayMatch && individualMatch;
+          row.dataset.filteredOut = matches ? "" : "1";
 
-            if (isSavingsPane) {
-              savingsMatchedCount++;
-              savingsMatchedTotal += parseRowAmount(row);
-              if (!matchedPersonHeading) {
-                const nameCell = row.querySelector("td.fw-bold");
-                const firstLine = nameCell
-                  ? (nameCell.firstChild?.textContent || nameCell.textContent || "").trim()
-                  : "";
-                if (firstLine) matchedPersonHeading = firstLine;
+          if (!isExpensesPane) {
+            if (matches) {
+              row.classList.remove("d-none");
+              visibleCount++;
+
+              if (isSavingsPane) {
+                savingsMatchedCount++;
+                savingsMatchedTotal += parseRowAmount(row);
+                if (!matchedPersonHeading) {
+                  const nameCell = row.querySelector("td.fw-bold");
+                  const firstLine = nameCell
+                    ? (nameCell.firstChild?.textContent || nameCell.textContent || "").trim()
+                    : "";
+                  if (firstLine) matchedPersonHeading = firstLine;
+                }
               }
+            } else {
+              row.classList.add("d-none");
             }
-          } else {
-            row.classList.add("d-none");
           }
         });
 
-        if (emptyRow) {
+        if (isExpensesPane) {
+          visibleCount = syncExpensesTabState() || 0;
+        } else if (emptyRow) {
           emptyRow.classList.toggle("d-none", visibleCount > 0);
         }
 
@@ -4227,8 +4304,6 @@ loan.amount_repaid > 0 %}
           activeTabShown = visibleCount;
         }
       });
-
-      applyExpenseRowLimit();
 
       const banner = ensurePersonLedgerBanner();
       if (banner) {
@@ -4267,11 +4342,16 @@ loan.amount_repaid > 0 %}
       }
 
       if (historySummaryEl) {
+        const activePane = historyModal.querySelector(".tab-pane.active");
+        const isOnExpensesTab = activePane && activePane.id === "allExpensesTab";
+
         if (isPersonSavingsLedgerMode) {
           const label =
             matchedPersonHeading ||
             (typedRaw ? `"${typedRaw}"` : "Selected Member");
           historySummaryEl.textContent = `Showing all ${savingsMatchedCount} savings record(s) across all dates for ${label} (date filter bypassed).`;
+        } else if (isOnExpensesTab) {
+          historySummaryEl.textContent = `Showing ${activeTabShown} expense record(s) across All Dates.`;
         } else {
           const dateLabel = selectedDay || "All Dates";
           historySummaryEl.textContent = `Showing ${activeTabShown} record(s) in current tab for ${dateLabel} — All Members.`;
@@ -4360,126 +4440,6 @@ loan.amount_repaid > 0 %}
     }
     applyHistoryFilters();
 
-    // 2C. Expenses Tab Row Limit (5 / 10 / All) & Outflow Summary
-    const allExpensesTabPane = document.getElementById("allExpensesTab");
-    const allExpensesTabBtn = document.getElementById("all-expenses-tab");
-    let expenseSummaryBannerEl = null;
-
-    function ensureExpenseSummaryBanner() {
-      if (expenseSummaryBannerEl || !allExpensesTabPane) return expenseSummaryBannerEl;
-      const tableWrapper = allExpensesTabPane.querySelector(".table-responsive");
-      if (!tableWrapper) return null;
-
-      expenseSummaryBannerEl = document.createElement("div");
-      expenseSummaryBannerEl.id = "expenseLedgerSummaryBanner";
-      expenseSummaryBannerEl.className =
-        "alert alert-danger border-danger bg-danger bg-opacity-10 py-2 px-3 mb-2 small d-none";
-      tableWrapper.parentNode.insertBefore(expenseSummaryBannerEl, tableWrapper);
-      return expenseSummaryBannerEl;
-    }
-
-    function parseExpenseOutflowAmount(row) {
-      const cells = row.querySelectorAll("td");
-      // Outflow Amount (UGX) is the 4th column (index 3)
-      const amountCell = cells[3] || row.querySelector("td.text-end");
-      if (!amountCell) return 0;
-      const cleaned = (amountCell.textContent || "").replace(/[^0-9.-]/g, "");
-      const num = parseFloat(cleaned);
-      return Number.isNaN(num) ? 0 : Math.abs(num);
-    }
-
-    function syncExpensesTabState() {
-      if (!allExpensesTabPane) return;
-
-      const rows = Array.from(
-        allExpensesTabPane.querySelectorAll("tbody tr.history-tx-row")
-      );
-      const emptyRow = allExpensesTabPane.querySelector("tbody tr.history-empty-row");
-      const rawLimit = expenseLimitSelect ? expenseLimitSelect.value : "5";
-      const maxRows = rawLimit === "all" ? Infinity : parseInt(rawLimit, 10) || 5;
-
-      let matchedCount = 0;
-      let shownCount = 0;
-      let shownOutflowTotal = 0;
-
-      rows.forEach((row) => {
-        if (!row.classList.contains("d-none")) {
-          matchedCount++;
-          if (shownCount < maxRows) {
-            row.classList.remove("d-none");
-            shownCount++;
-            shownOutflowTotal += parseExpenseOutflowAmount(row);
-          } else {
-            row.classList.add("d-none");
-          }
-        }
-      });
-
-      if (emptyRow) {
-        emptyRow.classList.toggle("d-none", shownCount > 0);
-      }
-
-      if (expenseLimitStatusText) {
-        if (rawLimit === "all") {
-          expenseLimitStatusText.textContent = `Showing all ${shownCount} matching expense(s).`;
-        } else {
-          expenseLimitStatusText.textContent = `Showing ${shownCount} of ${matchedCount} matching expense(s) (limit: Last ${maxRows}).`;
-        }
-      }
-
-      const banner = ensureExpenseSummaryBanner();
-      if (banner) {
-        if (shownCount > 0) {
-          const formattedOutflow = shownOutflowTotal.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          });
-          banner.classList.remove("d-none");
-          banner.innerHTML = `
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-              <div>
-                <i class="bi bi-receipt me-1"></i>
-                <strong>Expenses View:</strong> ${
-                  rawLimit === "all" ? "All Matching" : `Last ${maxRows}`
-                }
-                <span class="badge bg-danger ms-1">${shownCount} shown</span>
-              </div>
-              <div class="fw-bold text-danger">
-                Displayed Outflow: UGX ${formattedOutflow}
-              </div>
-            </div>
-          `;
-        } else {
-          banner.classList.add("d-none");
-          banner.innerHTML = "";
-        }
-      }
-    }
-
-    if (expenseLimitSelect) {
-      expenseLimitSelect.addEventListener("change", function () {
-        applyHistoryFilters();
-        syncExpensesTabState();
-      });
-    }
-
-    if (allExpensesTabBtn) {
-      allExpensesTabBtn.addEventListener("shown.bs.tab", function () {
-        applyHistoryFilters();
-        syncExpensesTabState();
-      });
-    }
-
-    if (historyResetFiltersBtn) {
-      historyResetFiltersBtn.addEventListener("click", function () {
-        if (expenseLimitSelect) {
-          expenseLimitSelect.value = "5";
-        }
-        syncExpensesTabState();
-      });
-    }
-
-    syncExpensesTabState();
     // 3. Loan Type Rules Handler
     const loanTypeSelect = document.getElementById("loanTypeSelect");
     const tenureSelect = document.getElementById("tenureSelect");
