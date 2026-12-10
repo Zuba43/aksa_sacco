@@ -242,7 +242,7 @@ defined and current_user.avatar else none) %}
             <div class="chair-avatar-ring">
               {% if avatar_file %}
               <img
-                src="{{ url_for('static', filename='uploads/profiles/' ~ avatar_file) if '/' not in avatar_file else url_for('static', filename=avatar_file) }}"
+                src="{{ url_for('static', filename='uploads/kyc/' ~ avatar_file) if '/' not in avatar_file else url_for('static', filename=avatar_file) }}"
                 alt="{{ current_user.fname }} {{ current_user.lname }}"
                 class="chair-avatar-img"
               />
