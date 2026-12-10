@@ -630,42 +630,95 @@ SACCO{% endblock %} {% block extra_head %}
         </div>
       </div>
 
-      <!-- 5. Profits (Interests) -->
+      <!-- 5 & 6. Profits (Interests) + Expenses inside ONE grid container -->
       {% set ns_profit = namespace(total=0.0) %} {% for l in
-      all_loans|default([]) %} {% set req = l.amount_requested|default(0.0) %}
-      {% set due = l.total_due if l.total_due is defined and l.total_due is not
-      none else req %} {% set interest_amt = due - req %} {% if interest_amt > 0
-      %}{% set ns_profit.total = ns_profit.total + interest_amt %}{% endif %} {%
-      endfor %} {% set profit_val = loan_profits if (loan_profits is defined and
-      loan_profits is not none and loan_profits > 0) else ns_profit.total %}
+      all_loans|default([]) %} {% set req =
+      l.amount_requested|default(0.0)|float %} {% set due = l.total_due if
+      l.total_due is defined and l.total_due is not none else req %} {% set
+      interest_amt = due - req %} {% if interest_amt > 0 %}{% set
+      ns_profit.total = ns_profit.total + interest_amt %}{% endif %} {% endfor
+      %} {% set profit_val = loan_profits if (loan_profits is defined and
+      loan_profits is not none and loan_profits > 0) else ns_profit.total %} {%
+      if total_expenses is defined and total_expenses is not none %} {% set
+      expense_val = total_expenses|float %} {% else %} {% set ns_exp =
+      namespace(total=0.0) %} {% for exp in all_expenses|default([]) %} {% set
+      exp_item = exp[0] if exp is sequence and exp is not string and exp|length
+      > 0 and exp[0].amount is defined else exp %} {% set ns_exp.total =
+      ns_exp.total + (exp_item.amount|default(0.0)|float) %} {% endfor %} {% set
+      expense_val = ns_exp.total %} {% endif %}
 
-      <div class="col-12 col-md">
-        <div
-          class="card metric-card border-0 shadow-sm bg-success text-white p-3 h-100"
-        >
-          <div class="d-md-none text-center py-1">
-            <div class="fs-4 fw-bold lh-1 mb-1">
-              {{ profit_val|default(0.0)|compact_num }}
-            </div>
+      <div class="col-12 col-md-6 col-xl-4">
+        <div class="row g-2 h-100">
+          <!-- Profits (Interests) -->
+          <div class="col-6">
             <div
-              class="small text-white-50 fw-semibold"
-              style="font-size: 0.75rem"
+              class="card metric-card border-0 shadow-sm bg-success text-white p-2 p-md-3 h-100"
             >
-              Profits (Interests)
+              <div class="d-md-none text-center py-1">
+                <div class="fs-5 fw-bold lh-1 mb-1">
+                  {{ profit_val|default(0.0)|compact_num }}
+                </div>
+                <div
+                  class="small text-white-50 fw-semibold"
+                  style="font-size: 0.72rem"
+                >
+                  Profits
+                </div>
+              </div>
+              <div
+                class="d-none d-md-flex justify-content-between align-items-center gap-1"
+              >
+                <div class="min-w-0">
+                  <div
+                    class="text-white-50 text-uppercase fw-bold text-truncate"
+                    style="font-size: 0.7rem"
+                  >
+                    Profits (Interests)
+                  </div>
+                  <div class="fs-6 fw-bold text-truncate">
+                    UGX {{ "{:,.0f}".format(profit_val|default(0.0)) }}
+                  </div>
+                </div>
+                <i class="bi bi-cash-coin fs-3 opacity-50 flex-shrink-0"></i>
+              </div>
             </div>
           </div>
-          <div
-            class="d-none d-md-flex justify-content-between align-items-center"
-          >
-            <div>
-              <div class="small text-white-50 text-uppercase fw-bold">
-                Profits (Interests)
+
+          <!-- Expenses -->
+          <div class="col-6">
+            <div
+              class="card metric-card border-0 shadow-sm bg-danger text-white p-2 p-md-3 h-100"
+            >
+              <div class="d-md-none text-center py-1">
+                <div class="fs-5 fw-bold lh-1 mb-1">
+                  {{ expense_val|default(0.0)|compact_num }}
+                </div>
+                <div
+                  class="small text-white-50 fw-semibold"
+                  style="font-size: 0.72rem"
+                >
+                  Expenses
+                </div>
               </div>
-              <div class="fs-5 fw-bold">
-                UGX {{ "{:,.2f}".format(profit_val|default(0.0)) }}
+              <div
+                class="d-none d-md-flex justify-content-between align-items-center gap-1"
+              >
+                <div class="min-w-0">
+                  <div
+                    class="text-white-50 text-uppercase fw-bold text-truncate"
+                    style="font-size: 0.7rem"
+                  >
+                    Expenses
+                  </div>
+                  <div class="fs-6 fw-bold text-truncate">
+                    UGX {{ "{:,.0f}".format(expense_val|default(0.0)) }}
+                  </div>
+                </div>
+                <i
+                  class="bi bi-receipt-cutoff fs-3 opacity-50 flex-shrink-0"
+                ></i>
               </div>
             </div>
-            <i class="bi bi-cash-coin fs-1 opacity-50"></i>
           </div>
         </div>
       </div>
@@ -2185,9 +2238,7 @@ SACCO{% endblock %} {% block extra_head %}
             <select id="historyMemberFilter" class="form-select form-select-sm">
               <option value="all" selected>All Members</option>
               {% for m in all_members|default([]) %}
-              <option value="{{ m.id }}">
-                {{ m.fname }} {{ m.lname }}
-              </option>
+              <option value="{{ m.id }}">{{ m.fname }} {{ m.lname }}</option>
               {% endfor %}
             </select>
           </div>
@@ -2771,9 +2822,8 @@ SACCO{% endblock %} {% block extra_head %}
                   >
                     <td class="fw-bold">
                       {{ exp.title }} {% if u %}
-                      <small class="text-muted d-block"
-                        > By: (@{{
-                        u.username }})</small
+                      <small class="text-muted d-block">
+                        By: (@{{ u.username }})</small
                       >
                       {% endif %}
                     </td>
