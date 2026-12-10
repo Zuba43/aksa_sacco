@@ -1,7 +1,8 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request,session
 from flask_login import login_required, current_user
 from app.models import User, Loan, Minute, Notification, Savings
 from app import db
+import uuid
 from sqlalchemy import or_
 
 chair_bp = Blueprint('chair', __name__, url_prefix='/chair')
@@ -9,6 +10,7 @@ chair_bp = Blueprint('chair', __name__, url_prefix='/chair')
 @chair_bp.route('/dashboard')
 @login_required
 def dashboard():
+    tx_token = issue_savings_token()
     if current_user.role != 'chair':
         flash('Access restricted to the Chairman.', 'danger')
         return redirect(url_for('auth.login'))
@@ -40,7 +42,8 @@ def dashboard():
         all_members=all_members,
         savings=personal_savings,
         loans=personal_loans,
-        current_user_savings=current_user_savings
+        current_user_savings=current_user_savings,
+        tx_token=tx_token
     )
 
 # Executive Role Assignment / Promotion & Demotion by Chairman
@@ -86,6 +89,12 @@ def update_member_role():
         flash(f'Error updating role: {str(e)}', 'danger')
 
     return redirect(url_for('chair.dashboard'))
+
+def issue_savings_token():
+    token = str(uuid.uuid4())
+    session["savings_tx_token"] = token
+    session.modified = True
+    return token
 
 # Executive Loan Approval by Chairman
 @chair_bp.route('/loan/approve/<int:loan_id>', methods=['POST'])

@@ -1,117 +1,131 @@
 {% extends "base.html" %} {% block title %}Chairman Dashboard - AKSA SACCO{%
 endblock %} {% block content %}
-<div class="container-fluid py-4 px-3 px-md-4">
-  <!-- Layout Wrapper with Collapsible Sidebar Navigation -->
-  <div class="row">
-    <!-- SIDEBAR NAVIGATION MENU -->
-    <div class="col-lg-3 col-xl-2 mb-4 mb-lg-0">
-      <div
-        class="card border-0 shadow-sm rounded-3 p-3 bg-white sticky-lg-top"
-        style="top: 20px; z-index: 1020"
-      >
-        <div
-          class="d-flex align-items-center justify-content-between mb-2 mb-lg-3 pb-2 border-bottom"
-        >
-          <span class="fw-bold text-dark small text-uppercase">
-            <i class="bi bi-person-workspace text-primary me-1"></i> Member
-            Actions
-          </span>
-          <button
-            class="btn btn-sm btn-outline-secondary d-lg-none"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#memberNavCollapse"
-            aria-expanded="false"
-            aria-controls="memberNavCollapse"
-          >
-            <i class="bi bi-list"></i> Menu
-          </button>
-        </div>
+<style>
+  .chair-dashboard-wrapper {
+    padding-bottom: 6.5rem;
+  }
 
-        <div class="collapse d-lg-block mt-2 mt-lg-0" id="memberNavCollapse">
-          <div class="nav flex-column gap-2">
-            <!-- My Wallet / Savings Overview -->
-            <button
-              type="button"
-              class="btn btn-light text-start w-100 d-flex justify-content-between align-items-center py-2 px-3 fw-semibold small rounded-2"
-              data-bs-toggle="modal"
-              data-bs-target="#viewSavingsModal"
-            >
-              <span
-                ><i class="bi bi-wallet2 text-success me-2"></i>My Wallet</span
-              >
-              <span class="badge bg-success bg-opacity-10 text-success ms-2">
-                UGX {{ "{:,.0f}".format(current_user_savings|default(0.0)) }}
-              </span>
-            </button>
+  /* Dark / Light Theme Support */
+  body.aksa-dark-theme {
+    background-color: #11131a !important;
+    color: #f1f5f9;
+  }
 
-            <!-- Savings Contribution Modal Trigger -->
-            <button
-              type="button"
-              class="btn btn-light text-start w-100 py-2 px-3 fw-semibold small rounded-2 text-dark"
-              data-bs-toggle="modal"
-              data-bs-target="#saveFridayModal"
-            >
-              <i class="bi bi-piggy-bank text-primary me-2"></i>Savings
-              Contribution
-            </button>
+  body.aksa-dark-theme .card,
+  body.aksa-dark-theme .card-header,
+  body.aksa-dark-theme .list-group-item,
+  body.aksa-dark-theme .modal-content,
+  body.aksa-dark-theme #chairTab {
+    background-color: #1b1d26 !important;
+    color: #f1f5f9 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
 
-            <!-- Loan Application Modal Trigger -->
-            <button
-              type="button"
-              class="btn btn-light text-start w-100 py-2 px-3 fw-semibold small rounded-2 text-dark"
-              data-bs-toggle="modal"
-              data-bs-target="#applyLoanModal"
-            >
-              <i class="bi bi-cash-stack text-warning me-2"></i>Loan Application
-            </button>
+  body.aksa-dark-theme .table {
+    color: #f1f5f9;
+  }
 
-            <!-- Loan Repayment Modal Trigger -->
-            <button
-              type="button"
-              class="btn btn-light text-start w-100 py-2 px-3 fw-semibold small rounded-2 text-dark"
-              data-bs-toggle="modal"
-              data-bs-target="#repayLoanModal"
-            >
-              <i class="bi bi-arrow-return-left text-danger me-2"></i>Loan
-              Repayment
-            </button>
+  body.aksa-dark-theme .table-light,
+  body.aksa-dark-theme .bg-light,
+  body.aksa-dark-theme .modal-footer {
+    background-color: #252836 !important;
+    color: #e2e8f0 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
 
-            <hr class="my-2" />
-            <span
-              class="text-muted small fw-bold text-uppercase px-1"
-              style="font-size: 0.7rem"
-              >Executive Tools</span
-            >
+  body.aksa-dark-theme .text-dark {
+    color: #f1f5f9 !important;
+  }
 
-            <!-- Manage Member Roles Quick Action Modal Trigger -->
-            <button
-              type="button"
-              class="btn btn-outline-primary text-start w-100 py-2 px-3 fw-semibold small rounded-2"
-              data-bs-toggle="modal"
-              data-bs-target="#manageRolesModal"
-            >
-              <i class="bi bi-shield-person me-2"></i>Assign Member Roles
-            </button>
+  body.aksa-dark-theme .text-muted {
+    color: #94a3b8 !important;
+  }
 
-            <hr class="my-2" />
+  body.aksa-dark-theme .form-control,
+  body.aksa-dark-theme .form-select {
+    background-color: #252836;
+    color: #f8fafc;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
 
-            <!-- Transaction History Summary Modal Trigger -->
-            <button
-              type="button"
-              class="btn btn-dark text-start w-100 py-2 px-3 fw-semibold small rounded-2 shadow-sm"
-              data-bs-toggle="modal"
-              data-bs-target="#transactionHistoryModal"
-            >
-              <i class="bi bi-clock-history me-2"></i>Transaction History
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+  /* Floating Bottom Pill Dock */
+  .floating-pill-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 1045;
+    background: #1b1d26;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    padding: 8px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    max-width: calc(100vw - 24px);
+  }
 
-    <!-- MAIN CHAIRMAN CONTENT AREA -->
-    <div class="col-lg-9 col-xl-10">
+  .floating-pill-btn {
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.78);
+    border-radius: 999px;
+    padding: 10px 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .floating-pill-btn i {
+    font-size: 1.15rem;
+  }
+
+  .floating-pill-btn .pill-label {
+    display: none;
+  }
+
+  .floating-pill-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .floating-pill-btn.active {
+    background: #ffffff;
+    color: #11131a;
+    padding: 11px 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  }
+
+  .floating-pill-btn.active .pill-label {
+    display: inline;
+  }
+
+  @media (max-width: 400px) {
+    .floating-pill-dock {
+      padding: 7px 9px;
+      gap: 4px;
+    }
+    .floating-pill-btn {
+      padding: 9px 11px;
+    }
+    .floating-pill-btn.active {
+      padding: 10px 15px;
+    }
+  }
+</style>
+
+<div class="container-fluid py-4 px-3 px-md-4 chair-dashboard-wrapper">
+  <!-- MAIN CHAIRMAN CONTENT AREA -->
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-11">
       <!-- Executive Header Banner -->
       <div
         class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4"
@@ -127,6 +141,16 @@ endblock %} {% block content %}
           </p>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
+          <!-- Theme Selection Button -->
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-2 fw-semibold js-theme-toggle"
+            title="Switch Light / Dark Theme"
+          >
+            <i class="bi bi-moon-stars-fill js-theme-icon me-1"></i>
+            <span class="js-theme-label">Dark Mode</span>
+          </button>
+
           <span class="badge bg-dark px-3 py-2 fs-6 rounded-pill">
             <i class="bi bi-shield-lock me-1"></i> Chairman Privileges
           </span>
@@ -660,9 +684,186 @@ endblock %} {% block content %}
   </div>
 </div>
 
+<!-- ================= FLOATING BOTTOM PILL NAVIGATION ================= -->
+<nav
+  class="floating-pill-dock"
+  id="chairFloatingNav"
+  aria-label="Chairman Quick Navigation"
+>
+  <button
+    type="button"
+    class="floating-pill-btn active"
+    data-dock-action="home"
+    title="Home"
+  >
+    <i class="bi bi-house-door-fill"></i>
+    <span class="pill-label">Home</span>
+  </button>
+
+  <button
+    type="button"
+    class="floating-pill-btn"
+    data-bs-toggle="modal"
+    data-bs-target="#saveFridayModal"
+    title="Savings Contribution"
+  >
+    <i class="bi bi-piggy-bank"></i>
+    <span class="pill-label">Save</span>
+  </button>
+
+  <button
+    type="button"
+    class="floating-pill-btn"
+    data-bs-toggle="modal"
+    data-bs-target="#transactionHistoryModal"
+    title="Transaction History"
+  >
+    <i class="bi bi-journal-text"></i>
+    <span class="pill-label">Ledger</span>
+  </button>
+
+  <button
+    type="button"
+    class="floating-pill-btn"
+    data-bs-toggle="modal"
+    data-bs-target="#viewSavingsModal"
+    title="My Wallet (UGX {{ '{:,.0f}'.format(current_user_savings|default(0.0)) }})"
+  >
+    <i class="bi bi-wallet2"></i>
+    <span class="pill-label">Wallet</span>
+  </button>
+
+  <button
+    type="button"
+    class="floating-pill-btn"
+    data-bs-toggle="modal"
+    data-bs-target="#chairQuickMenuModal"
+    title="More Actions & Theme"
+  >
+    <i class="bi bi-grid-fill"></i>
+    <span class="pill-label">More</span>
+  </button>
+</nav>
+
 <!-- ================= MODAL CONTAINERS ================= -->
 
-<!-- Modal: Flexible Savings Modal (ID FIXED to #saveFridayModal) -->
+<!-- Modal 0: Quick Actions & Theme Sheet (Triggered by Grid Icon in Floating Dock) -->
+<div
+  class="modal fade"
+  id="chairQuickMenuModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow rounded-4">
+      <div class="modal-header bg-dark text-white py-3">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-grid-fill me-2"></i>Executive &amp; Member Actions
+        </h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body p-3">
+        <div class="d-grid gap-2">
+          <button
+            type="button"
+            class="btn btn-light text-start d-flex justify-content-between align-items-center py-2 px-3 fw-semibold rounded-3"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#viewSavingsModal"
+          >
+            <span
+              ><i class="bi bi-wallet2 text-success me-2"></i>My Wallet</span
+            >
+            <span class="badge bg-success bg-opacity-10 text-success">
+              UGX {{ "{:,.0f}".format(current_user_savings|default(0.0)) }}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-light text-start py-2 px-3 fw-semibold rounded-3"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#saveFridayModal"
+          >
+            <i class="bi bi-piggy-bank text-primary me-2"></i>Savings
+            Contribution
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-light text-start py-2 px-3 fw-semibold rounded-3"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#applyLoanModal"
+          >
+            <i class="bi bi-cash-stack text-warning me-2"></i>Loan Application
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-light text-start py-2 px-3 fw-semibold rounded-3"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#repayLoanModal"
+          >
+            <i class="bi bi-arrow-return-left text-danger me-2"></i>Loan
+            Repayment
+          </button>
+
+          <hr class="my-1" />
+
+          <button
+            type="button"
+            class="btn btn-outline-primary text-start py-2 px-3 fw-semibold rounded-3"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#manageRolesModal"
+          >
+            <i class="bi bi-shield-person me-2"></i>Assign Member Roles
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-dark text-start py-2 px-3 fw-semibold rounded-3"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#transactionHistoryModal"
+          >
+            <i class="bi bi-clock-history me-2"></i>Transaction History
+          </button>
+
+          <hr class="my-1" />
+
+          <!-- Theme Selection Buttons inside Quick Menu -->
+          <div class="d-flex gap-2 pt-1">
+            <button
+              type="button"
+              id="selectLightThemeBtn"
+              class="btn btn-primary w-50 py-2 fw-semibold rounded-3"
+            >
+              <i class="bi bi-sun-fill me-1"></i> Light Theme
+            </button>
+            <button
+              type="button"
+              id="selectDarkThemeBtn"
+              class="btn btn-outline-dark w-50 py-2 fw-semibold rounded-3"
+            >
+              <i class="bi bi-moon-stars-fill me-1"></i> Dark Theme
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 1: Flexible Savings Modal (ID FIXED to #saveFridayModal) -->
 <div class="modal fade" id="saveFridayModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow">
@@ -682,6 +883,7 @@ endblock %} {% block content %}
         id="saveFridayForm"
       >
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="tx_token" value="{{ tx_token }}" />
         <div class="modal-body p-4">
           <!-- Saving Period Selection -->
           <div class="mb-3">
@@ -702,8 +904,6 @@ endblock %} {% block content %}
           <!-- Friday Calendar Picker (Shown when 'friday' is selected) -->
           <div class="mb-3" id="fridayCalendarContainer">
             <label class="form-label fw-semibold">Select Friday Date</label>
-
-            <!-- Hidden input that submits the selected Friday (YYYY-MM-DD) to Flask -->
             <input
               type="hidden"
               name="friday_date"
@@ -712,7 +912,6 @@ endblock %} {% block content %}
             />
 
             <div class="border rounded p-3 bg-light">
-              <!-- Month Navigation Header -->
               <div
                 class="d-flex justify-content-between align-items-center mb-2"
               >
@@ -733,7 +932,6 @@ endblock %} {% block content %}
                 </button>
               </div>
 
-              <!-- Calendar Grid -->
               <div class="table-responsive">
                 <table class="table table-borderless table-sm text-center mb-0">
                   <thead>
@@ -747,13 +945,10 @@ endblock %} {% block content %}
                       <th>Sat</th>
                     </tr>
                   </thead>
-                  <tbody id="calendarGridBody">
-                    <!-- Populated dynamically via JS -->
-                  </tbody>
+                  <tbody id="calendarGridBody"></tbody>
                 </table>
               </div>
 
-              <!-- Selected Date Feedback -->
               <div
                 class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center small"
               >
@@ -1113,7 +1308,7 @@ endblock %} {% block content %}
       <div class="modal-header bg-dark text-white py-3">
         <h5 class="modal-title fw-bold">
           <i class="bi bi-clock-history me-2"></i>Unified Transaction History
-          (Savings & Loans)
+          (Savings &amp; Loans)
         </h5>
         <button
           type="button"
@@ -1149,7 +1344,7 @@ endblock %} {% block content %}
               type="button"
               role="tab"
             >
-              Loan Requests & Repayments
+              Loan Requests &amp; Repayments
             </button>
           </li>
         </ul>
@@ -1395,6 +1590,91 @@ endblock %} {% block content %}
 </div>
 {% endblock %} {% block extra_scripts %}
 <script>
+  // Theme Selection (Light default on Chair Portal + Dark Theme toggle)
+  (function () {
+    const THEME_STORAGE_KEY = "aksa_chair_theme";
+    const selectDarkBtn = document.getElementById("selectDarkThemeBtn");
+    const selectLightBtn = document.getElementById("selectLightThemeBtn");
+
+    function applyChairTheme(mode) {
+      const isDark = mode === "dark";
+      document.body.classList.toggle("aksa-dark-theme", isDark);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+      } catch (e) {}
+
+      document.querySelectorAll(".js-theme-icon").forEach((icon) => {
+        icon.className = isDark
+          ? "bi bi-sun-fill js-theme-icon me-1"
+          : "bi bi-moon-stars-fill js-theme-icon me-1";
+      });
+
+      document.querySelectorAll(".js-theme-label").forEach((label) => {
+        label.textContent = isDark ? "Light Mode" : "Dark Mode";
+      });
+
+      if (selectDarkBtn && selectLightBtn) {
+        selectLightBtn.className = isDark
+          ? "btn btn-outline-secondary w-50 py-2 fw-semibold rounded-3"
+          : "btn btn-primary w-50 py-2 fw-semibold rounded-3";
+        selectDarkBtn.className = isDark
+          ? "btn btn-light text-dark w-50 py-2 fw-semibold rounded-3"
+          : "btn btn-outline-dark w-50 py-2 fw-semibold rounded-3";
+      }
+    }
+
+    let savedTheme = "light";
+    try {
+      savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+    } catch (e) {}
+    applyChairTheme(savedTheme);
+
+    document.querySelectorAll(".js-theme-toggle").forEach((btn) => {
+      btn.addEventListener("click", function () {
+        const nextTheme = document.body.classList.contains("aksa-dark-theme")
+          ? "light"
+          : "dark";
+        applyChairTheme(nextTheme);
+      });
+    });
+
+    if (selectLightBtn) {
+      selectLightBtn.addEventListener("click", () => applyChairTheme("light"));
+    }
+    if (selectDarkBtn) {
+      selectDarkBtn.addEventListener("click", () => applyChairTheme("dark"));
+    }
+  })();
+
+  // Floating Pill Dock Active State & Home Scroll
+  const dockButtons = document.querySelectorAll(
+    "#chairFloatingNav .floating-pill-btn",
+  );
+  const homeDockBtn = document.querySelector(
+    '#chairFloatingNav [data-dock-action="home"]',
+  );
+
+  function setActiveDockBtn(targetBtn) {
+    dockButtons.forEach((b) => b.classList.remove("active"));
+    if (targetBtn) targetBtn.classList.add("active");
+  }
+
+  dockButtons.forEach((btn) => {
+    btn.addEventListener("click", function () {
+      setActiveDockBtn(this);
+      if (this.getAttribute("data-dock-action") === "home") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  });
+
+  // Restore Home active pill whenever any modal closes
+  document.querySelectorAll(".modal").forEach((modalEl) => {
+    modalEl.addEventListener("hidden.bs.modal", function () {
+      setActiveDockBtn(homeDockBtn);
+    });
+  });
+
   // Filter members table in Role Management
   function filterRoleMembers() {
     const searchVal = document
@@ -1426,7 +1706,6 @@ endblock %} {% block content %}
       selectedFridayDate.required = true;
       monthCheckboxes.forEach((cb) => (cb.required = false));
 
-      // Reset to weekly limits
       depositAmountInput.min = 2000;
       depositAmountInput.max = 25000;
       depositRuleText.innerText =
@@ -1440,8 +1719,6 @@ endblock %} {% block content %}
     }
   });
 
-  // Accurate week counts per month for 2026 calendar year (Standard Friday occurrences per month)
-  // Jan: 5, Feb: 4, Mar: 4, Apr: 5, May: 5, Jun: 4, Jul: 5, Aug: 4, Sep: 4, Oct: 5, Nov: 4, Dec: 4 (adjusts dynamically based on selected months)
   const monthWeeksMap = {
     Jan: 5,
     Feb: 4,
@@ -1473,7 +1750,7 @@ endblock %} {% block content %}
 
     let totalWeeks = 0;
     checkedBoxes.forEach((cb) => {
-      const monthName = cb.value; // e.g. 'Jan', 'Feb', etc.
+      const monthName = cb.value;
       totalWeeks += monthWeeksMap[monthName] || 4;
     });
 
@@ -1527,7 +1804,6 @@ endblock %} {% block content %}
     let row = document.createElement("tr");
     let dayCount = 0;
 
-    // Blank spaces for previous month offset
     for (let i = 0; i < firstDayIndex; i++) {
       let cell = document.createElement("td");
       row.appendChild(cell);
@@ -1600,7 +1876,6 @@ endblock %} {% block content %}
     renderCalendar(currentCalendarDate);
   });
 
-  // Initialize calendar on load
   renderCalendar(currentCalendarDate);
 
   // Form submission validation

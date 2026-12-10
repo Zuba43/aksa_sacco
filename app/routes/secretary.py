@@ -1,15 +1,23 @@
 import os
-from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app,session
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 from app.models import User, Loan, Minute, Notification, Savings
 from app import db
+import uuid
+
+
+def issue_savings_token():
+    token = str(uuid.uuid4())
+    session["savings_tx_token"] = token
+    session.modified = True
+    return token
 
 secretary_bp = Blueprint('secretary', __name__, url_prefix='/secretary')
-
 @secretary_bp.route('/dashboard')
 @login_required
 def dashboard():
+    tx_token = issue_savings_token()
     if current_user.role != 'secretary':
         flash('Access restricted to the Secretary.', 'danger')
         return redirect(url_for('auth.login'))
@@ -33,7 +41,8 @@ def dashboard():
         defaulter_loans=defaulter_loans,
         savings=personal_savings,
         loans=personal_loans,
-        current_user_savings=current_user_savings
+        current_user_savings=current_user_savings,
+        tx_token=tx_token,
     )
 
 

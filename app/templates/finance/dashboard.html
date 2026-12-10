@@ -2120,12 +2120,13 @@ SACCO{% endblock %} {% block extra_head %}
       <div class="modal-body p-3 p-md-4">
         <p class="text-muted small mb-3">
           Daily audit log of savings contributions, loan repayments, membership
-          fees, and member fines filterable by a single day and member.
+          fees, member fines, and institution expenses filterable by day and
+          individual.
         </p>
 
-        <!-- Single Day & Single Member Filter Bar -->
+        <!-- Single Day & Single Individual Filter Bar -->
         <div class="row g-2 align-items-end bg-light border rounded-3 p-3 mb-3">
-          <div class="col-md-4">
+          <div class="col-md-3">
             <label
               for="historyDayFilter"
               class="form-label small fw-semibold mb-1"
@@ -2139,12 +2140,47 @@ SACCO{% endblock %} {% block extra_head %}
             />
           </div>
 
-          <div class="col-md-5">
+          <div class="col-md-4">
+            <label
+              for="historyMemberSearch"
+              class="form-label small fw-semibold mb-1"
+            >
+              <i class="bi bi-search me-1"></i>Type Individual Name
+            </label>
+            <div class="input-group input-group-sm">
+              <input
+                type="text"
+                id="historyMemberSearch"
+                list="historyMemberDatalist"
+                class="form-control form-control-sm"
+                placeholder="Type name, @username, or phone..."
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="historyClearMemberBtn"
+                class="btn btn-outline-secondary"
+                title="Clear individual filter"
+              >
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <datalist id="historyMemberDatalist">
+              {% for m in all_members|default([]) %}
+              <option
+                value="{{ m.fname }} {{ m.lname }} (@{{ m.username }})"
+                data-member-id="{{ m.id }}"
+              ></option>
+              {% endfor %}
+            </datalist>
+          </div>
+
+          <div class="col-md-3">
             <label
               for="historyMemberFilter"
               class="form-label small fw-semibold mb-1"
             >
-              <i class="bi bi-person me-1"></i>Member Filter
+              <i class="bi bi-person me-1"></i>Member Select
             </label>
             <select id="historyMemberFilter" class="form-select form-select-sm">
               <option value="all" selected>All Members</option>
@@ -2156,7 +2192,7 @@ SACCO{% endblock %} {% block extra_head %}
             </select>
           </div>
 
-          <div class="col-md-3 d-flex gap-2">
+          <div class="col-md-2 d-flex gap-2">
             <button
               type="button"
               id="historyTodayBtn"
@@ -2224,6 +2260,18 @@ SACCO{% endblock %} {% block extra_head %}
               <i class="bi bi-exclamation-octagon me-1"></i> Fines &amp; Fees
             </button>
           </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link fw-semibold btn-sm px-3 py-2 rounded-2 text-dark"
+              id="all-expenses-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#allExpensesTab"
+              type="button"
+              role="tab"
+            >
+              <i class="bi bi-receipt me-1"></i> Expenses
+            </button>
+          </li>
         </ul>
 
         <div class="tab-content" id="historyTabContent">
@@ -2251,11 +2299,14 @@ SACCO{% endblock %} {% block extra_head %}
                   {% for item in all_savings_transactions|default([]) %} {% set
                   s = item[0] %} {% set u = item[1] %} {% set tx_day =
                   s.date_recorded.strftime('%Y-%m-%d') if s.date_recorded else
-                  '' %}
+                  '' %} {% set member_search_text = ((u.fname ~ ' ' ~ u.lname ~
+                  ' @' ~ u.username ~ ' ' ~ (u.phone or '')) if u else
+                  'Unknown')|lower %}
                   <tr
                     class="history-tx-row"
                     data-tx-date="{{ tx_day }}"
                     data-member-id="{{ u.id if u else s.user_id }}"
+                    data-member-search="{{ member_search_text }}"
                   >
                     <td class="fw-bold">
                       {% if u %}{{ u.fname }} {{ u.lname }}{% else %}Unknown{%
@@ -2304,7 +2355,7 @@ SACCO{% endblock %} {% block extra_head %}
                   <tr class="history-empty-row d-none">
                     <td colspan="5" class="text-center text-muted py-3">
                       No savings transactions recorded for the selected day and
-                      member.
+                      individual.
                     </td>
                   </tr>
                 </tbody>
@@ -2335,11 +2386,15 @@ SACCO{% endblock %} {% block extra_head %}
                   defined and loan.last_payment_date else (loan.date_updated if
                   loan.date_updated is defined and loan.date_updated else
                   loan.date_applied) %} {% set rep_day =
-                  rep_date.strftime('%Y-%m-%d') if rep_date else '' %}
+                  rep_date.strftime('%Y-%m-%d') if rep_date else '' %} {% set u
+                  = loan.user %} {% set member_search_text = ((u.fname ~ ' ' ~
+                  u.lname ~ ' @' ~ u.username ~ ' ' ~ (u.phone or '')) if u else
+                  'member n/a')|lower %}
                   <tr
                     class="history-tx-row"
                     data-tx-date="{{ rep_day }}"
                     data-member-id="{{ loan.user.id if loan.user else loan.user_id }}"
+                    data-member-search="{{ member_search_text }}"
                   >
                     <td class="fw-bold">
                       {% if loan.user %} {{ loan.user.fname }} {{
@@ -2393,7 +2448,7 @@ SACCO{% endblock %} {% block extra_head %}
                   <tr class="history-empty-row d-none">
                     <td colspan="5" class="text-center text-muted py-3">
                       No loan repayments recorded for the selected day and
-                      member.
+                      individual.
                     </td>
                   </tr>
                 </tbody>
@@ -2426,11 +2481,14 @@ SACCO{% endblock %} {% block extra_head %}
                   %} {% if all_membership_fees is defined or (f.fee_type and
                   'membership' in f.fee_type|lower) %} {% set fee_day =
                   f.date_recorded.strftime('%Y-%m-%d') if f.date_recorded else
-                  '' %}
+                  '' %} {% set member_search_text = ((u.fname ~ ' ' ~ u.lname ~
+                  ' @' ~ u.username ~ ' ' ~ (u.phone or '')) if u else
+                  'Unknown')|lower %}
                   <tr
                     class="history-tx-row"
                     data-tx-date="{{ fee_day }}"
                     data-member-id="{{ u.id if u else f.user_id }}"
+                    data-member-search="{{ member_search_text }}"
                   >
                     <td class="fw-bold">
                       {% if u %} {{ u.fname }} {{ u.lname }}
@@ -2513,7 +2571,7 @@ SACCO{% endblock %} {% block extra_head %}
                   <tr class="history-empty-row d-none">
                     <td colspan="7" class="text-center text-muted py-3">
                       No membership fees recorded for the selected day and
-                      member.
+                      individual.
                     </td>
                   </tr>
                 </tbody>
@@ -2544,11 +2602,14 @@ SACCO{% endblock %} {% block extra_head %}
                   = item[0] %} {% set u = item[1] %} {% if not (f.fee_type and
                   'membership' in f.fee_type|lower) %} {% set fine_day =
                   f.date_recorded.strftime('%Y-%m-%d') if f.date_recorded else
-                  '' %}
+                  '' %} {% set member_search_text = ((u.fname ~ ' ' ~ u.lname ~
+                  ' @' ~ u.username ~ ' ' ~ (u.phone or '')) if u else
+                  'Unknown')|lower %}
                   <tr
                     class="history-tx-row"
                     data-tx-date="{{ fine_day }}"
                     data-member-id="{{ u.id if u else f.user_id }}"
+                    data-member-search="{{ member_search_text }}"
                   >
                     <td class="fw-bold">
                       {% if u %}{{ u.fname }} {{ u.lname }}
@@ -2625,7 +2686,101 @@ SACCO{% endblock %} {% block extra_head %}
                   {% endif %} {% endfor %}
                   <tr class="history-empty-row d-none">
                     <td colspan="7" class="text-center text-muted py-3">
-                      No fines or fees recorded for the selected day and member.
+                      No fines or fees recorded for the selected day and
+                      individual.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Expenses Tab -->
+          <div class="tab-pane fade" id="allExpensesTab" role="tabpanel">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Expense Title</th>
+                    <th>Category</th>
+                    <th>Date Recorded</th>
+                    <th class="text-end">Outflow Amount (UGX)</th>
+                    {% if current_user.is_finance or current_user.role ==
+                    'finance' %}
+                    <th class="text-end">Actions</th>
+                    {% endif %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% set raw_expenses = all_expenses if all_expenses is defined
+                  else (all_expense_transactions if all_expense_transactions is
+                  defined else expenses|default([])) %} {% for item in
+                  raw_expenses %} {% set exp = item[0] if item is sequence and
+                  item is not string and item is not mapping else item %} {% set
+                  u = item[1] if item is sequence and item is not string and
+                  item is not mapping and item|length > 1 else (exp.user if
+                  exp.user is defined else none) %} {% set exp_day =
+                  exp.date_recorded.strftime('%Y-%m-%d') if exp.date_recorded
+                  else '' %} {% set member_id_val = u.id if u else
+                  (exp.recorded_by if exp.recorded_by is defined and
+                  exp.recorded_by else '') %} {% set recorder_info = (u.fname ~
+                  ' ' ~ u.lname ~ ' @' ~ u.username ~ ' ' ~ (u.phone or '')) if
+                  u else '' %} {% set member_search_text = (exp.title ~ ' ' ~
+                  (exp.category or '') ~ ' ' ~ recorder_info)|lower %}
+                  <tr
+                    class="history-tx-row"
+                    data-tx-date="{{ exp_day }}"
+                    data-member-id="{{ member_id_val }}"
+                    data-member-search="{{ member_search_text }}"
+                  >
+                    <td class="fw-bold">
+                      {{ exp.title }} {% if u %}
+                      <small class="text-muted d-block"
+                        >Recorded by: {{ u.fname }} {{ u.lname }} (@{{
+                        u.username }})</small
+                      >
+                      {% endif %}
+                    </td>
+                    <td>
+                      <span class="badge bg-danger bg-opacity-10 text-danger"
+                        >{{ exp.category or 'Administrative' }}</span
+                      >
+                    </td>
+                    <td>
+                      {{ exp.date_recorded.strftime('%Y-%m-%d %H:%M') if
+                      exp.date_recorded else 'N/A' }}
+                    </td>
+                    <td class="text-end fw-bold text-danger">
+                      -{{ "{:,.2f}".format(exp.amount or 0) }}
+                    </td>
+                    {% if current_user.is_finance or current_user.role ==
+                    'finance' %}
+                    <td class="text-end">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary me-1 py-0 px-2"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editExpenseModal{{ exp.id }}"
+                        title="Edit Expense"
+                      >
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger py-0 px-2"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteExpenseModal{{ exp.id }}"
+                        title="Delete Expense"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </td>
+                    {% endif %}
+                  </tr>
+                  {% endfor %}
+                  <tr class="history-empty-row d-none">
+                    <td colspan="5" class="text-center text-muted py-3">
+                      No expenses recorded for the selected day and filter.
                     </td>
                   </tr>
                 </tbody>
@@ -3779,12 +3934,18 @@ loan.amount_repaid > 0 %}
       });
     }
 
-    // 2B. Transaction History Modal Single-Day + Single-Member Filter
+    // 2B. Transaction History Modal Single-Day + Individual All-Dates Savings Ledger
     const historyModal = document.getElementById("transactionHistoryModal");
     const historyDayInput = document.getElementById("historyDayFilter");
+    const historyMemberSearch = document.getElementById("historyMemberSearch");
+    const historyClearMemberBtn = document.getElementById("historyClearMemberBtn");
     const historyMemberSelect = document.getElementById("historyMemberFilter");
     const historyTodayBtn = document.getElementById("historyTodayBtn");
+    const historyAllDatesBtn = document.getElementById("historyAllDatesBtn");
     const historySummaryEl = document.getElementById("historyFilterSummary");
+
+    let showAllDates = false;
+    let personLedgerBannerEl = null;
 
     function getLocalTodayIso() {
       const now = new Date();
@@ -3794,33 +3955,114 @@ loan.amount_repaid > 0 %}
       return `${yyyy}-${mm}-${dd}`;
     }
 
-    function applyHistoryFilters() {
-      if (!historyModal || !historyDayInput || !historyMemberSelect) return;
+    function ensurePersonLedgerBanner() {
+      if (personLedgerBannerEl) return personLedgerBannerEl;
+      const tabContent = document.getElementById("historyTabContent");
+      if (!tabContent) return null;
 
-      if (!historyDayInput.value) {
+      personLedgerBannerEl = document.createElement("div");
+      personLedgerBannerEl.id = "personSavingsLedgerBanner";
+      personLedgerBannerEl.className =
+        "alert alert-success border-success bg-success bg-opacity-10 d-none mb-3 py-2 px-3";
+      tabContent.parentNode.insertBefore(personLedgerBannerEl, tabContent);
+      return personLedgerBannerEl;
+    }
+
+    function parseRowAmount(row) {
+      const amountCell = row.querySelector("td.text-end");
+      if (!amountCell) return 0;
+      const cleaned = (amountCell.textContent || "").replace(/[^0-9.-]/g, "");
+      const num = parseFloat(cleaned);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function switchToSavingsTab() {
+      const savingsTabBtn = document.getElementById("all-sav-tab");
+      if (!savingsTabBtn) return;
+      if (typeof bootstrap !== "undefined" && bootstrap.Tab) {
+        bootstrap.Tab.getOrCreateInstance(savingsTabBtn).show();
+      } else {
+        savingsTabBtn.click();
+      }
+    }
+
+    function syncSelectFromTypedName() {
+      if (!historyMemberSearch || !historyMemberSelect) return;
+      const typed = historyMemberSearch.value.trim().toLowerCase();
+      if (!typed) {
+        historyMemberSelect.value = "all";
+        return;
+      }
+
+      const matchingOptions = Array.from(historyMemberSelect.options).filter(
+        (opt) => opt.value !== "all" && opt.text.toLowerCase().includes(typed)
+      );
+      historyMemberSelect.value =
+        matchingOptions.length === 1 ? matchingOptions[0].value : "all";
+    }
+
+    function applyHistoryFilters() {
+      if (!historyModal || !historyDayInput) return;
+
+      const typedQuery = historyMemberSearch
+        ? historyMemberSearch.value.trim().toLowerCase()
+        : "";
+      const selectedMemberId = historyMemberSelect
+        ? historyMemberSelect.value
+        : "all";
+
+      // When a name is typed (or a single member is selected), show ALL savings across all dates
+      const isPersonSavingsLedgerMode =
+        typedQuery.length > 0 || selectedMemberId !== "all";
+
+      if (!showAllDates && !historyDayInput.value && !isPersonSavingsLedgerMode) {
         historyDayInput.value = getLocalTodayIso();
       }
 
-      const selectedDay = historyDayInput.value;
-      const selectedMember = historyMemberSelect.value;
+      const selectedDay =
+        showAllDates || isPersonSavingsLedgerMode ? "" : historyDayInput.value;
+
       let activeTabShown = 0;
+      let savingsMatchedCount = 0;
+      let savingsMatchedTotal = 0;
+      let matchedPersonHeading = "";
 
       historyModal.querySelectorAll(".tab-pane").forEach((pane) => {
         const rows = pane.querySelectorAll("tbody tr.history-tx-row");
         const emptyRow = pane.querySelector("tbody tr.history-empty-row");
         let visibleCount = 0;
+        const isSavingsPane = pane.id === "allSavingsTab";
 
         rows.forEach((row) => {
           const rowDay = row.getAttribute("data-tx-date") || "";
-          const rowMember = row.getAttribute("data-member-id") || "";
+          const rowMemberId = row.getAttribute("data-member-id") || "";
+          const rowSearchText = (
+            row.getAttribute("data-member-search") ||
+            row.textContent ||
+            ""
+          ).toLowerCase();
 
           const dayMatch = !selectedDay || rowDay === selectedDay;
-          const memberMatch =
-            selectedMember === "all" || rowMember === selectedMember;
+          const individualMatch = typedQuery
+            ? rowSearchText.includes(typedQuery) ||
+              (selectedMemberId !== "all" && rowMemberId === selectedMemberId)
+            : selectedMemberId === "all" || rowMemberId === selectedMemberId;
 
-          if (dayMatch && memberMatch) {
+          if (dayMatch && individualMatch) {
             row.classList.remove("d-none");
             visibleCount++;
+
+            if (isSavingsPane) {
+              savingsMatchedCount++;
+              savingsMatchedTotal += parseRowAmount(row);
+              if (!matchedPersonHeading) {
+                const nameCell = row.querySelector("td.fw-bold");
+                const firstLine = nameCell
+                  ? (nameCell.firstChild?.textContent || nameCell.textContent || "").trim()
+                  : "";
+                if (firstLine) matchedPersonHeading = firstLine;
+              }
+            }
           } else {
             row.classList.add("d-none");
           }
@@ -3835,25 +4077,100 @@ loan.amount_repaid > 0 %}
         }
       });
 
+      const banner = ensurePersonLedgerBanner();
+      if (banner) {
+        if (isPersonSavingsLedgerMode) {
+          const displayPerson =
+            matchedPersonHeading ||
+            (selectedMemberId !== "all" && historyMemberSelect
+              ? historyMemberSelect.options[historyMemberSelect.selectedIndex]?.text
+              : "") ||
+            historyMemberSearch.value.trim();
+
+          const formattedTotal = savingsMatchedTotal.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+
+          banner.classList.remove("d-none");
+          banner.innerHTML = `
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <i class="bi bi-piggy-bank-fill me-1"></i>
+                <strong>Member Savings Ledger (All Dates):</strong> ${escapeHtml(displayPerson)}
+                <span class="badge bg-success ms-2">${savingsMatchedCount} deposit(s)</span>
+              </div>
+              <div class="fw-bold text-success">
+                Total Savings: UGX ${formattedTotal}
+              </div>
+            </div>
+          `;
+        } else {
+          banner.classList.add("d-none");
+          banner.innerHTML = "";
+        }
+      }
+
       if (historySummaryEl) {
-        const memberLabel =
-          selectedMember === "all"
-            ? "All Members"
-            : historyMemberSelect.options[historyMemberSelect.selectedIndex]?.text ||
-              "Selected Member";
-        historySummaryEl.textContent = `Showing ${activeTabShown} record(s) in current tab for ${selectedDay} — ${memberLabel}.`;
+        if (isPersonSavingsLedgerMode) {
+          const label =
+            matchedPersonHeading ||
+            (typedQuery ? `"${historyMemberSearch.value.trim()}"` : "Selected Member");
+          historySummaryEl.textContent = `Showing all ${savingsMatchedCount} savings record(s) across all dates for ${label} (date filter bypassed).`;
+        } else {
+          const dateLabel = selectedDay || "All Dates";
+          historySummaryEl.textContent = `Showing ${activeTabShown} record(s) in current tab for ${dateLabel} — All Members.`;
+        }
       }
     }
 
     if (historyDayInput) {
-      historyDayInput.addEventListener("change", applyHistoryFilters);
+      historyDayInput.addEventListener("change", function () {
+        showAllDates = !this.value;
+        applyHistoryFilters();
+      });
+    }
+    if (historyMemberSearch) {
+      historyMemberSearch.addEventListener("input", function () {
+        syncSelectFromTypedName();
+        if (this.value.trim().length > 0) {
+          switchToSavingsTab();
+        }
+        applyHistoryFilters();
+      });
+    }
+    if (historyClearMemberBtn) {
+      historyClearMemberBtn.addEventListener("click", function () {
+        if (historyMemberSearch) historyMemberSearch.value = "";
+        if (historyMemberSelect) historyMemberSelect.value = "all";
+        applyHistoryFilters();
+      });
     }
     if (historyMemberSelect) {
-      historyMemberSelect.addEventListener("change", applyHistoryFilters);
+      historyMemberSelect.addEventListener("change", function () {
+        if (historyMemberSearch) {
+          if (this.value === "all") {
+            historyMemberSearch.value = "";
+          } else {
+            const selectedText = this.options[this.selectedIndex]?.text || "";
+            historyMemberSearch.value = selectedText;
+            switchToSavingsTab();
+          }
+        }
+        applyHistoryFilters();
+      });
     }
     if (historyTodayBtn && historyDayInput) {
       historyTodayBtn.addEventListener("click", function () {
+        showAllDates = false;
         historyDayInput.value = getLocalTodayIso();
+        applyHistoryFilters();
+      });
+    }
+    if (historyAllDatesBtn && historyDayInput) {
+      historyAllDatesBtn.addEventListener("click", function () {
+        showAllDates = true;
+        historyDayInput.value = "";
         applyHistoryFilters();
       });
     }

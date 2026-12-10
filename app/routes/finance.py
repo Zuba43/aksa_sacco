@@ -4,15 +4,10 @@ from flask_login import login_required, current_user
 from sqlalchemy import func, extract
 from app.models import User, Loan, Savings, Expense, FineFee
 from app import db
+from sqlalchemy.orm import joinedload
 import uuid
 
 finance_bp = Blueprint("finance", __name__, url_prefix="/finance")
-
-def issue_savings_token():
-    token = str(uuid.uuid4())
-    session["savings_tx_token"] = token
-    session.modified = True
-    return token
 
 def _can_manage_finance():
     return (
@@ -43,6 +38,11 @@ def compact_num(value):
         return f"{val / 1_000:.2f}".rstrip("0").rstrip(".") + "K"
     return f"{val:,.0f}"
 
+def issue_savings_token():
+    token = str(uuid.uuid4())
+    session["savings_tx_token"] = token
+    session.modified = True
+    return token
 
 @finance_bp.route("/dashboard")
 @login_required
@@ -178,12 +178,11 @@ def dashboard():
         .all()
     )
 
-    all_expenses_transactions = (
-        db.session.query(Expense, User)
-        .join(User, Expense.recorded_by == User.id)
-        .order_by(User.fname.asc(), Expense.date_recorded.desc())
-        .all()
-    )
+    all_expenses = (
+    Expense.query.options(joinedload(Expense.user))
+    .order_by(Expense.date_recorded.desc())
+    .all()
+)
 
     return render_template(
         "finance/dashboard.html",
@@ -201,7 +200,7 @@ def dashboard():
         current_user_savings=current_user_savings,
         all_savings_transactions=all_savings_transactions,
         all_fines_transactions=all_fines_transactions,
-        all_expenses_transactions=all_expenses_transactions,
+        all_expenses=all_expenses,
         all_members=all_members,
         fy_labels=fy_labels,
         fy_disbursements=fy_disbursements,

@@ -756,6 +756,7 @@ endblock %} {% block content %}
         id="saveFridayForm"
       >
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="tx_token" value="{{ tx_token }}" />
         <div class="modal-body p-4">
           <!-- Saving Period Selection -->
           <div class="mb-3">
@@ -1127,7 +1128,12 @@ endblock %} {% block content %}
           data-bs-dismiss="modal"
         ></button>
       </div>
-      <form method="POST" action="{{ url_for('member.repay_loan') }}">
+      <!-- Added id="repayLoanForm" -->
+      <form
+        method="POST"
+        action="{{ url_for('member.repay_loan') }}"
+        id="repayLoanForm"
+      >
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <div class="modal-body p-4">
           <div class="mb-3">
@@ -1163,7 +1169,12 @@ endblock %} {% block content %}
           <button type="button" class="btn btn-light" data-bs-dismiss="modal">
             Cancel
           </button>
-          <button type="submit" class="btn btn-warning fw-bold px-4">
+          <!-- Added id="submitRepayBtn" -->
+          <button
+            type="submit"
+            class="btn btn-warning fw-bold px-4"
+            id="submitRepayBtn"
+          >
             Submit Repayment
           </button>
         </div>
@@ -1634,6 +1645,30 @@ endblock %} {% block content %}
         const mainModalInstance = bootstrap.Modal.getInstance(mainModalEl);
         if (mainModalInstance) {
           mainModalInstance.hide();
+        }
+
+        const processingModal = new bootstrap.Modal(
+          document.getElementById("processingModal"),
+        );
+        processingModal.show();
+      });
+    }
+    // Loan Repayment Form Anti-Double-Submission Protection
+    const repayLoanForm = document.getElementById("repayLoanForm");
+    const submitRepayBtn = document.getElementById("submitRepayBtn");
+
+    if (repayLoanForm) {
+      repayLoanForm.addEventListener("submit", function (e) {
+        if (submitRepayBtn) {
+          submitRepayBtn.disabled = true;
+          submitRepayBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Processing...`;
+        }
+
+        // Smoothly hide the repayment modal and trigger the processing popup
+        const repayModalEl = document.getElementById("repayLoanModal");
+        const repayModalInstance = bootstrap.Modal.getInstance(repayModalEl);
+        if (repayModalInstance) {
+          repayModalInstance.hide();
         }
 
         const processingModal = new bootstrap.Modal(
