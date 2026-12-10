@@ -2192,13 +2192,22 @@ SACCO{% endblock %} {% block extra_head %}
             </select>
           </div>
 
-          <div class="col-md-2 d-flex gap-2">
+          <div class="col-md-2 d-flex gap-1">
             <button
               type="button"
               id="historyTodayBtn"
-              class="btn btn-sm btn-outline-secondary w-100"
+              class="btn btn-sm btn-outline-secondary w-50"
+              title="Set date to Today"
             >
               Today
+            </button>
+            <button
+              type="button"
+              id="historyResetFiltersBtn"
+              class="btn btn-sm btn-outline-danger w-50"
+              title="Reset date to Today and clear entries"
+            >
+              Clear
             </button>
           </div>
 
@@ -2695,10 +2704,37 @@ SACCO{% endblock %} {% block extra_head %}
             </div>
           </div>
 
-          <!-- Expenses Tab -->
+          <!-- Expenses Tab (5 / 10 / All Limit Dropdown) -->
           <div class="tab-pane fade" id="allExpensesTab" role="tabpanel">
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"
+            >
+              <small class="text-muted" id="expenseLimitStatusText">
+                Showing up to 5 recorded institution expenses.
+              </small>
+              <div class="d-flex align-items-center gap-2">
+                <label
+                  for="expenseLimitSelect"
+                  class="form-label small fw-semibold mb-0 text-nowrap"
+                >
+                  Show:
+                </label>
+                <select
+                  id="expenseLimitSelect"
+                  class="form-select form-select-sm"
+                  style="width: auto"
+                >
+                  <option value="5" selected>Last 5</option>
+                  <option value="10">Last 10</option>
+                  <option value="all">All</option>
+                </select>
+              </div>
+            </div>
             <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
+              <table
+                class="table table-sm table-hover align-middle mb-0"
+                id="allExpensesTable"
+              >
                 <thead class="table-light">
                   <tr>
                     <th>Expense Title</th>
@@ -2728,7 +2764,7 @@ SACCO{% endblock %} {% block extra_head %}
                   u else '' %} {% set member_search_text = (exp.title ~ ' ' ~
                   (exp.category or '') ~ ' ' ~ recorder_info)|lower %}
                   <tr
-                    class="history-tx-row"
+                    class="history-tx-row expense-limit-row"
                     data-tx-date="{{ exp_day }}"
                     data-member-id="{{ member_id_val }}"
                     data-member-search="{{ member_search_text }}"
@@ -3934,15 +3970,18 @@ loan.amount_repaid > 0 %}
       });
     }
 
-    // 2B. Transaction History Modal Single-Day + Individual All-Dates Savings Ledger
+    // 2B. Transaction History Modal Single-Day + Single-Individual All-Dates Savings Ledger
     const historyModal = document.getElementById("transactionHistoryModal");
     const historyDayInput = document.getElementById("historyDayFilter");
     const historyMemberSearch = document.getElementById("historyMemberSearch");
     const historyClearMemberBtn = document.getElementById("historyClearMemberBtn");
     const historyMemberSelect = document.getElementById("historyMemberFilter");
     const historyTodayBtn = document.getElementById("historyTodayBtn");
-    const historyAllDatesBtn = document.getElementById("historyAllDatesBtn");
+    const historyResetFiltersBtn = document.getElementById("historyResetFiltersBtn");
     const historySummaryEl = document.getElementById("historyFilterSummary");
+
+    const expenseLimitSelect = document.getElementById("expenseLimitSelect");
+    const expenseLimitStatusText = document.getElementById("expenseLimitStatusText");
 
     let showAllDates = false;
     let personLedgerBannerEl = null;
@@ -3986,32 +4025,141 @@ loan.amount_repaid > 0 %}
       }
     }
 
+    // Resolves typed search text to a single member ID when possible
+    function resolveSingleMemberFromSearch() {
+      if (!historyMemberSearch || !historyMemberSelect) return null;
+      const typed = historyMemberSearch.value.trim().toLowerCase();
+      if (!typed) return null;
+
+      // 1. Check datalist exact or partial match first
+      const datalistOptions = Array.from(
+        document.querySelectorAll("#historyMemberDatalist option")
+      );
+      const exactDatalist = datalistOptions.find(
+        (opt) => (opt.value || "").trim().toLowerCase() === typed
+      );
+      if (exactDatalist && exactDatalist.getAttribute("data-member-id")) {
+        return exactDatalist.getAttribute("data-member-id");
+      }
+
+      // 2. Match against select options (full text or @username)
+      const selectOptions = Array.from(historyMemberSelect.options).filter(
+        (opt) => opt.value !== "all"
+      );
+
+      const exactSelect = selectOptions.find(
+        (opt) => opt.text.trim().toLowerCase() === typed
+      );
+      if (exactSelect) return exactSelect.value;
+
+      const matches = selectOptions.filter((opt) =>
+        opt.text.toLowerCase().includes(typed)
+      );
+      if (matches.length === 1) return matches[0].value;
+
+      // 3. Fallback: match against member-id / data-member-search on savings rows
+      const savingsRows = Array.from(
+        document.querySelectorAll("#allSavingsTab tbody tr.history-tx-row")
+      );
+      const matchedIds = new Set();
+      savingsRows.forEach((row) => {
+        const searchBlob = (
+          row.getAttribute("data-member-search") ||
+          row.textContent ||
+          ""
+        ).toLowerCase();
+        const mid = row.getAttribute("data-member-id");
+        if (searchBlob.includes(typed) && mid) {
+          matchedIds.add(mid);
+        }
+      });
+
+      if (matchedIds.size === 1) {
+        return Array.from(matchedIds)[0];
+      }
+
+      return null;
+    }
+
     function syncSelectFromTypedName() {
       if (!historyMemberSearch || !historyMemberSelect) return;
-      const typed = historyMemberSearch.value.trim().toLowerCase();
+      const typed = historyMemberSearch.value.trim();
       if (!typed) {
         historyMemberSelect.value = "all";
         return;
       }
 
-      const matchingOptions = Array.from(historyMemberSelect.options).filter(
-        (opt) => opt.value !== "all" && opt.text.toLowerCase().includes(typed)
+      const resolvedId = resolveSingleMemberFromSearch();
+      if (resolvedId) {
+        historyMemberSelect.value = resolvedId;
+      } else {
+        historyMemberSelect.value = "all";
+      }
+    }
+
+    function applyExpenseRowLimit() {
+      const expensesPane = document.getElementById("allExpensesTab");
+      if (!expensesPane) return;
+
+      const rows = Array.from(
+        expensesPane.querySelectorAll("tbody tr.history-tx-row")
       );
-      historyMemberSelect.value =
-        matchingOptions.length === 1 ? matchingOptions[0].value : "all";
+      const emptyRow = expensesPane.querySelector("tbody tr.history-empty-row");
+      const rawLimit = expenseLimitSelect ? expenseLimitSelect.value : "5";
+      const maxRows = rawLimit === "all" ? Infinity : parseInt(rawLimit, 10) || 5;
+
+      let matchedBeforeLimit = 0;
+      let shownAfterLimit = 0;
+
+      rows.forEach((row) => {
+        const isAlreadyHidden = row.classList.contains("d-none");
+        if (!isAlreadyHidden) {
+          matchedBeforeLimit++;
+          if (shownAfterLimit < maxRows) {
+            row.classList.remove("d-none");
+            shownAfterLimit++;
+          } else {
+            row.classList.add("d-none");
+          }
+        }
+      });
+
+      if (emptyRow) {
+        emptyRow.classList.toggle("d-none", shownAfterLimit > 0);
+      }
+
+      if (expenseLimitStatusText) {
+        if (rawLimit === "all") {
+          expenseLimitStatusText.textContent = `Showing all ${shownAfterLimit} matching expense(s).`;
+        } else {
+          expenseLimitStatusText.textContent = `Showing ${shownAfterLimit} of ${matchedBeforeLimit} matching expense(s) (limit: Last ${maxRows}).`;
+        }
+      }
+
+      if (
+        expensesPane.classList.contains("active") &&
+        historySummaryEl &&
+        !(historyMemberSearch && historyMemberSearch.value.trim()) &&
+        !(historyMemberSelect && historyMemberSelect.value !== "all")
+      ) {
+        const dateLabel =
+          showAllDates || !historyDayInput?.value
+            ? "All Dates"
+            : historyDayInput.value;
+        historySummaryEl.textContent = `Showing ${shownAfterLimit} record(s) in current tab for ${dateLabel} — All Members.`;
+      }
     }
 
     function applyHistoryFilters() {
       if (!historyModal || !historyDayInput) return;
 
-      const typedQuery = historyMemberSearch
-        ? historyMemberSearch.value.trim().toLowerCase()
-        : "";
-      const selectedMemberId = historyMemberSelect
-        ? historyMemberSelect.value
-        : "all";
+      const typedRaw = historyMemberSearch ? historyMemberSearch.value.trim() : "";
+      const typedQuery = typedRaw.toLowerCase();
+      const resolvedMemberId = resolveSingleMemberFromSearch();
+      const selectedMemberId =
+        resolvedMemberId || (historyMemberSelect ? historyMemberSelect.value : "all");
 
-      // When a name is typed (or a single member is selected), show ALL savings across all dates
+      // When a name is typed or a single member is selected, show ALL savings across all dates
       const isPersonSavingsLedgerMode =
         typedQuery.length > 0 || selectedMemberId !== "all";
 
@@ -4043,10 +4191,13 @@ loan.amount_repaid > 0 %}
           ).toLowerCase();
 
           const dayMatch = !selectedDay || rowDay === selectedDay;
-          const individualMatch = typedQuery
-            ? rowSearchText.includes(typedQuery) ||
-              (selectedMemberId !== "all" && rowMemberId === selectedMemberId)
-            : selectedMemberId === "all" || rowMemberId === selectedMemberId;
+
+          let individualMatch = true;
+          if (selectedMemberId !== "all") {
+            individualMatch = rowMemberId === selectedMemberId;
+          } else if (typedQuery) {
+            individualMatch = rowSearchText.includes(typedQuery);
+          }
 
           if (dayMatch && individualMatch) {
             row.classList.remove("d-none");
@@ -4077,15 +4228,19 @@ loan.amount_repaid > 0 %}
         }
       });
 
+      applyExpenseRowLimit();
+
       const banner = ensurePersonLedgerBanner();
       if (banner) {
         if (isPersonSavingsLedgerMode) {
+          const selectLabel =
+            selectedMemberId !== "all" && historyMemberSelect
+              ? Array.from(historyMemberSelect.options).find(
+                  (o) => o.value === selectedMemberId
+                )?.text
+              : "";
           const displayPerson =
-            matchedPersonHeading ||
-            (selectedMemberId !== "all" && historyMemberSelect
-              ? historyMemberSelect.options[historyMemberSelect.selectedIndex]?.text
-              : "") ||
-            historyMemberSearch.value.trim();
+            matchedPersonHeading || selectLabel || typedRaw || "Selected Member";
 
           const formattedTotal = savingsMatchedTotal.toLocaleString("en-US", {
             minimumFractionDigits: 2,
@@ -4115,13 +4270,30 @@ loan.amount_repaid > 0 %}
         if (isPersonSavingsLedgerMode) {
           const label =
             matchedPersonHeading ||
-            (typedQuery ? `"${historyMemberSearch.value.trim()}"` : "Selected Member");
+            (typedRaw ? `"${typedRaw}"` : "Selected Member");
           historySummaryEl.textContent = `Showing all ${savingsMatchedCount} savings record(s) across all dates for ${label} (date filter bypassed).`;
         } else {
           const dateLabel = selectedDay || "All Dates";
           historySummaryEl.textContent = `Showing ${activeTabShown} record(s) in current tab for ${dateLabel} — All Members.`;
         }
       }
+    }
+
+    function resetHistoryFiltersToToday() {
+      showAllDates = false;
+      if (historyDayInput) {
+        historyDayInput.value = getLocalTodayIso();
+      }
+      if (historyMemberSearch) {
+        historyMemberSearch.value = "";
+      }
+      if (historyMemberSelect) {
+        historyMemberSelect.value = "all";
+      }
+      if (expenseLimitSelect) {
+        expenseLimitSelect.value = "5";
+      }
+      applyHistoryFilters();
     }
 
     if (historyDayInput) {
@@ -4132,6 +4304,13 @@ loan.amount_repaid > 0 %}
     }
     if (historyMemberSearch) {
       historyMemberSearch.addEventListener("input", function () {
+        syncSelectFromTypedName();
+        if (this.value.trim().length > 0) {
+          switchToSavingsTab();
+        }
+        applyHistoryFilters();
+      });
+      historyMemberSearch.addEventListener("change", function () {
         syncSelectFromTypedName();
         if (this.value.trim().length > 0) {
           switchToSavingsTab();
@@ -4167,12 +4346,11 @@ loan.amount_repaid > 0 %}
         applyHistoryFilters();
       });
     }
-    if (historyAllDatesBtn && historyDayInput) {
-      historyAllDatesBtn.addEventListener("click", function () {
-        showAllDates = true;
-        historyDayInput.value = "";
-        applyHistoryFilters();
-      });
+    if (historyResetFiltersBtn) {
+      historyResetFiltersBtn.addEventListener("click", resetHistoryFiltersToToday);
+    }
+    if (expenseLimitSelect) {
+      expenseLimitSelect.addEventListener("change", applyHistoryFilters);
     }
     if (historyModal) {
       historyModal.querySelectorAll('[data-bs-toggle="tab"]').forEach((tabBtn) => {
@@ -4182,6 +4360,126 @@ loan.amount_repaid > 0 %}
     }
     applyHistoryFilters();
 
+    // 2C. Expenses Tab Row Limit (5 / 10 / All) & Outflow Summary
+    const allExpensesTabPane = document.getElementById("allExpensesTab");
+    const allExpensesTabBtn = document.getElementById("all-expenses-tab");
+    let expenseSummaryBannerEl = null;
+
+    function ensureExpenseSummaryBanner() {
+      if (expenseSummaryBannerEl || !allExpensesTabPane) return expenseSummaryBannerEl;
+      const tableWrapper = allExpensesTabPane.querySelector(".table-responsive");
+      if (!tableWrapper) return null;
+
+      expenseSummaryBannerEl = document.createElement("div");
+      expenseSummaryBannerEl.id = "expenseLedgerSummaryBanner";
+      expenseSummaryBannerEl.className =
+        "alert alert-danger border-danger bg-danger bg-opacity-10 py-2 px-3 mb-2 small d-none";
+      tableWrapper.parentNode.insertBefore(expenseSummaryBannerEl, tableWrapper);
+      return expenseSummaryBannerEl;
+    }
+
+    function parseExpenseOutflowAmount(row) {
+      const cells = row.querySelectorAll("td");
+      // Outflow Amount (UGX) is the 4th column (index 3)
+      const amountCell = cells[3] || row.querySelector("td.text-end");
+      if (!amountCell) return 0;
+      const cleaned = (amountCell.textContent || "").replace(/[^0-9.-]/g, "");
+      const num = parseFloat(cleaned);
+      return Number.isNaN(num) ? 0 : Math.abs(num);
+    }
+
+    function syncExpensesTabState() {
+      if (!allExpensesTabPane) return;
+
+      const rows = Array.from(
+        allExpensesTabPane.querySelectorAll("tbody tr.history-tx-row")
+      );
+      const emptyRow = allExpensesTabPane.querySelector("tbody tr.history-empty-row");
+      const rawLimit = expenseLimitSelect ? expenseLimitSelect.value : "5";
+      const maxRows = rawLimit === "all" ? Infinity : parseInt(rawLimit, 10) || 5;
+
+      let matchedCount = 0;
+      let shownCount = 0;
+      let shownOutflowTotal = 0;
+
+      rows.forEach((row) => {
+        if (!row.classList.contains("d-none")) {
+          matchedCount++;
+          if (shownCount < maxRows) {
+            row.classList.remove("d-none");
+            shownCount++;
+            shownOutflowTotal += parseExpenseOutflowAmount(row);
+          } else {
+            row.classList.add("d-none");
+          }
+        }
+      });
+
+      if (emptyRow) {
+        emptyRow.classList.toggle("d-none", shownCount > 0);
+      }
+
+      if (expenseLimitStatusText) {
+        if (rawLimit === "all") {
+          expenseLimitStatusText.textContent = `Showing all ${shownCount} matching expense(s).`;
+        } else {
+          expenseLimitStatusText.textContent = `Showing ${shownCount} of ${matchedCount} matching expense(s) (limit: Last ${maxRows}).`;
+        }
+      }
+
+      const banner = ensureExpenseSummaryBanner();
+      if (banner) {
+        if (shownCount > 0) {
+          const formattedOutflow = shownOutflowTotal.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+          banner.classList.remove("d-none");
+          banner.innerHTML = `
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <i class="bi bi-receipt me-1"></i>
+                <strong>Expenses View:</strong> ${
+                  rawLimit === "all" ? "All Matching" : `Last ${maxRows}`
+                }
+                <span class="badge bg-danger ms-1">${shownCount} shown</span>
+              </div>
+              <div class="fw-bold text-danger">
+                Displayed Outflow: UGX ${formattedOutflow}
+              </div>
+            </div>
+          `;
+        } else {
+          banner.classList.add("d-none");
+          banner.innerHTML = "";
+        }
+      }
+    }
+
+    if (expenseLimitSelect) {
+      expenseLimitSelect.addEventListener("change", function () {
+        applyHistoryFilters();
+        syncExpensesTabState();
+      });
+    }
+
+    if (allExpensesTabBtn) {
+      allExpensesTabBtn.addEventListener("shown.bs.tab", function () {
+        applyHistoryFilters();
+        syncExpensesTabState();
+      });
+    }
+
+    if (historyResetFiltersBtn) {
+      historyResetFiltersBtn.addEventListener("click", function () {
+        if (expenseLimitSelect) {
+          expenseLimitSelect.value = "5";
+        }
+        syncExpensesTabState();
+      });
+    }
+
+    syncExpensesTabState();
     // 3. Loan Type Rules Handler
     const loanTypeSelect = document.getElementById("loanTypeSelect");
     const tenureSelect = document.getElementById("tenureSelect");
