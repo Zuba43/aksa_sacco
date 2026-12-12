@@ -1,0 +1,368 @@
+{% extends "base.html" %} {% block title %}Loan Application - AKSA SACCO{%
+endblock %} {% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card border-0 shadow text-dark">
+        <div
+          class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center"
+        >
+          <h5 class="mb-0 fw-bold">
+            <i class="bi bi-cash-stack me-2"></i>Loan Application
+          </h5>
+          <span class="badge bg-light text-dark" id="rateBadge"
+            >Interest Rate: 10% / month</span
+          >
+        </div>
+
+        <form
+          method="POST"
+          action="{{ url_for('loans.apply_loan', source=source) }}"
+          id="loanApplicationForm"
+        >
+          {% if csrf_token is defined %}
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          {% endif %}
+          <input
+            type="hidden"
+            name="source"
+            id="loanSourceInput"
+            value="{{ source or 'member' }}"
+          />
+
+          <div class="card-body p-4">
+            <!-- 1. Applicant Information -->
+            <h6 class="fw-bold text-uppercase text-secondary small mb-3">
+              <i class="bi bi-person-check me-1"></i>1. Applicant Information
+            </h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold text-muted"
+                  >Full Name</label
+                >
+                <input
+                  type="text"
+                  class="form-control bg-light"
+                  value="{{ current_user.fname }} {{ current_user.lname }}"
+                  readonly
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold text-muted"
+                  >Applicant Phone</label
+                >
+                <input
+                  type="text"
+                  class="form-control bg-light"
+                  value="{{ current_user.phone }}"
+                  readonly
+                />
+              </div>
+            </div>
+
+            <hr />
+
+            <!-- 2. Loan Parameters -->
+            <h6 class="fw-bold text-uppercase text-secondary small mb-3">
+              <i class="bi bi-bank me-1"></i>2. Loan Parameters
+            </h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold"
+                  >Applicant Category *</label
+                >
+                <select
+                  name="loan_type"
+                  id="applicantType"
+                  class="form-select"
+                  required
+                >
+                  <option value="member" selected>Member (10% / month)</option>
+                  <option value="non_member">Non-Member (20% / month)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold"
+                  >Monthly Interest Rate</label
+                >
+                <div class="input-group">
+                  <input
+                    type="number"
+                    step="0.01"
+                    name="interest_rate"
+                    id="interestRate"
+                    class="form-control bg-light fw-bold"
+                    value="10.00"
+                    readonly
+                  />
+                  <span class="input-group-text">% / month</span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold"
+                  >Amount Requested (UGX) *</label
+                >
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  name="amount_requested"
+                  id="loanAmount"
+                  class="form-control"
+                  placeholder="e.g. 500000"
+                  required
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Tenure (Months) *</label>
+                <select
+                  name="tenure_months"
+                  id="tenureMonths"
+                  class="form-select"
+                  required
+                >
+                  <option value="1">1 Month</option>
+                  <option value="2">2 Months</option>
+                  <option value="3" selected>3 Months</option>
+                  <option value="6">6 Months</option>
+                  <option value="12">12 Months</option>
+                  <option value="24">24 Months</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">Loan Purpose *</label>
+                <input
+                  type="text"
+                  name="purpose"
+                  class="form-control"
+                  maxlength="255"
+                  placeholder="e.g. Working capital, school fees, medical"
+                  required
+                />
+              </div>
+            </div>
+
+            <hr />
+
+            <!-- 3. Income & Debt-to-Income (DTI) -->
+            <h6 class="fw-bold text-uppercase text-secondary small mb-3">
+              <i class="bi bi-calculator me-1"></i>3. Income & Debt-to-Income
+              (DTI)
+            </h6>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold"
+                  >Net Monthly Income (UGX) *</label
+                >
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  name="monthly_income"
+                  id="monthlyIncome"
+                  class="form-control"
+                  placeholder="e.g. 1500000"
+                  required
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold"
+                  >Existing Monthly Debt Burden (UGX) *</label
+                >
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  name="existing_monthly_debt"
+                  id="existingDebt"
+                  class="form-control"
+                  value="0"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="p-3 rounded border bg-light mb-4">
+              <div class="row text-center g-2">
+                <div class="col-6 col-md-3">
+                  <small class="text-muted d-block">Month-1 Installment</small>
+                  <strong id="estInstallment">0.00</strong>
+                </div>
+                <div class="col-6 col-md-3">
+                  <small class="text-muted d-block">Total Debt Burden</small>
+                  <strong id="totalDebtBurden">0.00</strong>
+                </div>
+                <div class="col-6 col-md-3">
+                  <small class="text-muted d-block">Calculated DTI</small>
+                  <strong id="dtiDisplay">0.00%</strong>
+                  <input
+                    type="hidden"
+                    name="dti_ratio"
+                    id="calculatedDtiInput"
+                    value="0.00"
+                  />
+                </div>
+                <div class="col-6 col-md-3">
+                  <small class="text-muted d-block">DTI Status</small>
+                  <span class="badge bg-secondary mt-1" id="dtiStatusBadge"
+                    >Awaiting Figures</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <hr />
+
+            <!-- 4. Guarantor Information -->
+            <h6 class="fw-bold text-uppercase text-secondary small mb-1">
+              <i class="bi bi-shield-check me-1"></i>4. Guarantor Details
+            </h6>
+            <p class="text-muted mb-3" style="font-size: 0.8rem">
+              An official email with loan specifications will be sent to your
+              guarantor notifying them of their guarantee obligation.
+            </p>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold"
+                  >Guarantor Name *</label
+                >
+                <input
+                  type="text"
+                  name="guarantor_name"
+                  class="form-control"
+                  maxlength="100"
+                  placeholder="Full Legal Name"
+                  required
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold"
+                  >Guarantor Email *</label
+                >
+                <input
+                  type="email"
+                  name="guarantor_email"
+                  class="form-control"
+                  maxlength="120"
+                  placeholder="guarantor@example.com"
+                  required
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold"
+                  >Guarantor Phone *</label
+                >
+                <input
+                  type="tel"
+                  name="guarantor_phone"
+                  class="form-control"
+                  maxlength="20"
+                  placeholder="e.g. +256700000000"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="card-footer bg-light d-flex justify-content-end gap-2 p-3"
+          >
+            <a href="{{ cancel_url }}" class="btn btn-light border"> Cancel </a>
+            <button type="submit" class="btn btn-primary fw-bold px-4">
+              <i class="bi bi-send me-1"></i> Submit Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const applicantType = document.getElementById("applicantType");
+    const interestRate = document.getElementById("interestRate");
+    const rateBadge = document.getElementById("rateBadge");
+    const loanAmount = document.getElementById("loanAmount");
+    const tenureMonths = document.getElementById("tenureMonths");
+    const monthlyIncome = document.getElementById("monthlyIncome");
+    const existingDebt = document.getElementById("existingDebt");
+
+    const estInstallmentEl = document.getElementById("estInstallment");
+    const totalDebtBurdenEl = document.getElementById("totalDebtBurden");
+    const dtiDisplayEl = document.getElementById("dtiDisplay");
+    const dtiInputEl = document.getElementById("calculatedDtiInput");
+    const dtiStatusBadge = document.getElementById("dtiStatusBadge");
+
+    function formatNumber(num) {
+      return num.toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function recalculateDTI() {
+      const isMember = !applicantType || applicantType.value === "member";
+      const rate = isMember ? 10 : 20;
+
+      if (interestRate) interestRate.value = rate.toFixed(2);
+      if (rateBadge) rateBadge.textContent = `Interest Rate: ${rate}% / month`;
+
+      const principal = loanAmount ? parseFloat(loanAmount.value) || 0 : 0;
+      const months = tenureMonths ? parseInt(tenureMonths.value, 10) || 3 : 3;
+      const income = monthlyIncome ? parseFloat(monthlyIncome.value) || 0 : 0;
+      const currentDebt = existingDebt
+        ? parseFloat(existingDebt.value) || 0
+        : 0;
+
+      const monthlyRate = rate / 100;
+      let newInstallment = 0;
+      if (principal > 0 && months > 0) {
+        newInstallment = principal / months + principal * monthlyRate;
+      }
+
+      const totalDebt = currentDebt + newInstallment;
+      const dti = income > 0 ? (totalDebt / income) * 100 : 0;
+
+      if (estInstallmentEl)
+        estInstallmentEl.textContent = formatNumber(newInstallment);
+      if (totalDebtBurdenEl)
+        totalDebtBurdenEl.textContent = formatNumber(totalDebt);
+      if (dtiDisplayEl) dtiDisplayEl.textContent = `${dti.toFixed(2)}%`;
+      if (dtiInputEl) dtiInputEl.value = dti.toFixed(2);
+
+      if (dtiStatusBadge) {
+        dtiStatusBadge.className = "badge mt-1 ";
+        if (income <= 0 || principal <= 0) {
+          dtiStatusBadge.classList.add("bg-secondary");
+          dtiStatusBadge.textContent = "Awaiting Figures";
+        } else if (dti <= 35) {
+          dtiStatusBadge.classList.add("bg-success");
+          dtiStatusBadge.textContent = "Healthy (35% or less)";
+        } else if (dti <= 45) {
+          dtiStatusBadge.classList.add("bg-warning", "text-dark");
+          dtiStatusBadge.textContent = "Moderate Risk (36-45%)";
+        } else {
+          dtiStatusBadge.classList.add("bg-danger");
+          dtiStatusBadge.textContent = "High Burden (over 45%)";
+        }
+      }
+    }
+
+    [
+      applicantType,
+      loanAmount,
+      tenureMonths,
+      monthlyIncome,
+      existingDebt,
+    ].forEach((el) => {
+      if (!el) return;
+      el.addEventListener("input", recalculateDTI);
+      el.addEventListener("change", recalculateDTI);
+    });
+
+    recalculateDTI();
+  });
+</script>
+{% endblock %}
