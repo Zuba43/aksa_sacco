@@ -1,0 +1,229 @@
+{% extends "base.html" %} {% block title %}Review Loan #{{ loan.id }} - AKSA
+SACCO{% endblock %} {% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">
+        <i class="bi bi-clipboard-check me-2 text-primary"></i>
+        Loan Application Review #{{ loan.id }}
+      </h4>
+      <small class="text-muted">
+        Submitted {{ loan.date_applied.strftime('%Y-%m-%d %H:%M') if
+        loan.date_applied else 'N/A' }} · Status:
+        <span class="badge bg-warning text-dark">{{ loan.status }}</span>
+      </small>
+    </div>
+    <a
+      href="{{ url_for('chair.dashboard') }}"
+      class="btn btn-outline-secondary btn-sm"
+    >
+      <i class="bi bi-arrow-left me-1"></i> Back to Chair Dashboard
+    </a>
+  </div>
+
+  {% set dti_val = loan.dti_ratio if loan.dti_ratio is not none else 0 %}
+  <div class="row g-4">
+    <!-- Left Column: Applicant, DTI & Loan Details -->
+    <div class="col-lg-7">
+      <!-- DTI Assessment Card -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold">
+          <i class="bi bi-speedometer2 me-2 text-primary"></i>Debt-to-Income
+          (DTI) Assessment
+        </div>
+        <div class="card-body">
+          <div class="row g-3 text-center">
+            <div class="col-sm-4">
+              <div class="p-3 rounded bg-light border">
+                <small class="text-muted d-block">Calculated DTI</small>
+                <span
+                  class="fs-4 fw-bold {{ 'text-danger' if dti_val > 45 else 'text-warning' if dti_val > 35 else 'text-success' }}"
+                >
+                  {{ "{:.2f}".format(dti_val) }}%
+                </span>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="p-3 rounded bg-light border">
+                <small class="text-muted d-block">Monthly Income</small>
+                <span class="fs-6 fw-bold">
+                  UGX {{ "{:,.2f}".format(loan.monthly_income | default(0)) }}
+                </span>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="p-3 rounded bg-light border">
+                <small class="text-muted d-block">Existing Monthly Debt</small>
+                <span class="fs-6 fw-bold">
+                  UGX {{ "{:,.2f}".format(loan.existing_monthly_debt |
+                  default(0)) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 small">
+            {% if dti_val <= 35 %}
+            <span class="badge bg-success me-1">Healthy (≤ 35%)</span>
+            Applicant debt load is within comfortable committee guidelines. {%
+            elif dti_val <= 45 %}
+            <span class="badge bg-warning text-dark me-1"
+              >Moderate Risk (36–45%)</span
+            >
+            Review cash flow stability and guarantor strength carefully. {% else
+            %}
+            <span class="badge bg-danger me-1">High Burden (&gt; 45%)</span>
+            Elevated repayment pressure; document clear justification if
+            approving. {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Loan & Applicant Specifications -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold">
+          <i class="bi bi-cash-coin me-2 text-success"></i>Loan & Applicant
+          Details
+        </div>
+        <div class="card-body">
+          <div class="row g-3 small">
+            <div class="col-sm-6">
+              <span class="text-muted d-block">Applicant</span>
+              <strong>{{ loan.user.fname }} {{ loan.user.lname }}</strong> (@{{
+              loan.user.username }})
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted d-block">Contact</span>
+              <strong>{{ loan.user.phone }}</strong> · {{ loan.user.email }}
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted d-block">Applicant Category</span>
+              <span class="badge bg-secondary text-uppercase"
+                >{{ loan.loan_type }}</span
+              >
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted d-block">Amount Requested</span>
+              <strong class="text-primary fs-6"
+                >UGX {{ "{:,.2f}".format(loan.amount_requested | default(0))
+                }}</strong
+              >
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted d-block">Monthly Interest Rate</span>
+              <strong
+                >{{ "{:.2f}".format(loan.interest_rate | default(0)) }}% /
+                month</strong
+              >
+            </div>
+            <div class="col-sm-6">
+              <span class="text-muted d-block">Tenure</span>
+              <strong>{{ loan.tenure_months }} Months</strong>
+            </div>
+            <div class="col-12">
+              <span class="text-muted d-block">Loan Purpose</span>
+              <p class="mb-0 fw-semibold">
+                {{ loan.purpose or 'Not specified' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guarantor Details -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold">
+          <i class="bi bi-shield-check me-2 text-info"></i>Guarantor Information
+        </div>
+        <div class="card-body small">
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <span class="text-muted d-block">Guarantor Name</span>
+              <strong>{{ loan.guarantor_name or 'N/A' }}</strong>
+            </div>
+            <div class="col-sm-4">
+              <span class="text-muted d-block">Guarantor Email</span>
+              <strong>{{ loan.guarantor_email or 'N/A' }}</strong>
+            </div>
+            <div class="col-sm-4">
+              <span class="text-muted d-block">Guarantor Phone</span>
+              <strong>{{ loan.guarantor_phone or 'N/A' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Chairperson Review Notes, Recommendation & Decision -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white fw-bold">
+          <i class="bi bi-pencil-square me-2"></i>Chairperson Committee Review &
+          Decision
+        </div>
+        <div class="card-body">
+          <form method="POST" id="chairDecisionForm">
+            {% if csrf_token is defined %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            {% endif %}
+
+            <div class="mb-3">
+              <label for="recommendation" class="form-label fw-semibold">
+                Committee Recommendation
+              </label>
+              <select
+                name="recommendation"
+                id="recommendation"
+                class="form-select"
+              >
+                <option value="Approve as Requested">
+                  Approve as Requested
+                </option>
+                <option value="Approve with Monitoring">
+                  Approve with Monitoring
+                </option>
+                <option value="Defer / Request More Info">
+                  Defer / Request More Info
+                </option>
+                <option value="Decline Due to DTI / Risk">
+                  Decline Due to DTI / Risk
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-4">
+              <label for="chairNotes" class="form-label fw-semibold">
+                Chairperson Review Notes & Observations
+              </label>
+              <textarea
+                name="chair_notes"
+                id="chairNotes"
+                rows="5"
+                class="form-control"
+                placeholder="Write notes on the applicant's DTI level, repayment capacity, guarantor reliability, or committee remarks..."
+              ></textarea>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button
+                type="submit"
+                formaction="{{ url_for('chair.approve_loan', loan_id=loan.id) }}"
+                class="btn btn-success fw-bold py-2"
+              >
+                <i class="bi bi-check-lg me-1"></i> Accept & Approve Loan
+              </button>
+              <button
+                type="submit"
+                formaction="{{ url_for('chair.reject_loan', loan_id=loan.id) }}"
+                class="btn btn-danger fw-bold py-2"
+              >
+                <i class="bi bi-x-lg me-1"></i> Decline Application
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
