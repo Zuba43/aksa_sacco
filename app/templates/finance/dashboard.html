@@ -452,15 +452,13 @@ SACCO{% endblock %} {% block extra_head %}
         </button>
       </div>
       <div class="col-3">
-        <button
-          type="button"
+        <a
+          href="{{ url_for('loans.apply_loan', source='finance') }}"
           class="quick-action-btn"
-          data-bs-toggle="modal"
-          data-bs-target="#applyLoanModal"
         >
           <i class="bi bi-cash-stack"></i>
-          <span>Apply</span>
-        </button>
+          <span>Loan</span>
+        </a>
       </div>
       <div class="col-3">
         <button
@@ -1209,16 +1207,14 @@ SACCO{% endblock %} {% block extra_head %}
               Ledger
             </button>
           </div>
+          <!-- Example on Finance Dashboard (change data-source to 'secretary', 'treasurer', or 'chair' on the others) -->
           <div class="col-6">
-            <button
-              type="button"
+            <a
+              href="{{ url_for('loans.apply_loan', source='finance') }}"
               class="btn btn-outline-primary w-100 py-3 fw-semibold"
-              data-bs-dismiss="modal"
-              data-bs-toggle="modal"
-              data-bs-target="#applyLoanModal"
             >
               <i class="bi bi-cash-stack d-block fs-4 mb-1"></i>Loan Application
-            </button>
+            </a>
           </div>
           <div class="col-6">
             <button
@@ -1682,130 +1678,6 @@ SACCO{% endblock %} {% block extra_head %}
           Close
         </button>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal 3: Loan Application Modal -->
-<div class="modal fade" id="applyLoanModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-primary text-white py-3">
-        <h5 class="modal-title fw-bold">
-          <i class="bi bi-cash-stack me-2"></i>Apply for SACCO Credit
-        </h5>
-        <button
-          type="button"
-          class="btn-close btn-close-white"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
-      </div>
-      <form method="POST" action="{{ url_for('member.apply_loan') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        <div class="modal-body p-4">
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Loan Type</label>
-              <select
-                name="loan_type"
-                id="loanTypeSelect"
-                class="form-select"
-                required
-              >
-                <option value="general" selected>
-                  General Loan (10% Interest)
-                </option>
-                <option value="emergency">Emergency Loan (7% Interest)</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Loan Amount (UGX)</label>
-              <input
-                type="number"
-                name="amount_requested"
-                class="form-control"
-                placeholder="e.g. 500000"
-                min="50000"
-                step="5000"
-                required
-              />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Loan Period (Tenure)</label>
-              <select
-                name="tenure_months"
-                id="tenureSelect"
-                class="form-select"
-                required
-              >
-                <option value="1">1 Month</option>
-                <option value="2">2 Months</option>
-                <option value="3" selected>3 Months</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Interest Rate</label>
-              <input
-                type="text"
-                id="interestRateInput"
-                name="interest_rate"
-                class="form-control bg-light fw-bold"
-                value="10%"
-                readonly
-              />
-            </div>
-          </div>
-          <div class="row g-3">
-            <div class="col-md-4">
-              <label class="form-label small fw-semibold">Guarantor Name</label>
-              <input
-                type="text"
-                name="guarantor_name"
-                class="form-control"
-                placeholder="Full Legal Name"
-                required
-              />
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small fw-semibold"
-                >Guarantor Email</label
-              >
-              <input
-                type="email"
-                name="guarantor_email"
-                class="form-control"
-                placeholder="guarantor@example.com"
-                required
-              />
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small fw-semibold"
-                >Guarantor Phone</label
-              >
-              <input
-                type="tel"
-                name="guarantor_phone"
-                class="form-control"
-                placeholder="Phone Number"
-                required
-              />
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer bg-light">
-          <button
-            type="button"
-            class="btn btn-light border"
-            data-bs-dismiss="modal"
-          >
-            Cancel
-          </button>
-          <button type="submit" class="btn btn-primary fw-bold px-4">
-            Submit Application
-          </button>
-        </div>
-      </form>
     </div>
   </div>
 </div>

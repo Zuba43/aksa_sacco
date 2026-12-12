@@ -5,6 +5,7 @@ from sqlalchemy import func, extract
 from app.models import User, Loan, Savings, Expense, FineFee
 from app import db
 from sqlalchemy.orm import joinedload
+from collections import defaultdict
 import uuid
 
 finance_bp = Blueprint("finance", __name__, url_prefix="/finance")
@@ -53,10 +54,27 @@ def dashboard():
     tx_token = issue_savings_token()
 
     # 0. Automatically evaluate loan status updates (Tenure defaults & Full settlements)
-    all_loans = Loan.query.order_by(Loan.date_applied.desc()).all()
-    for loan in all_loans:
+    raw_loans = (
+        Loan.query.options(joinedload(Loan.user))
+        .order_by(Loan.date_applied.desc(), Loan.id.desc())
+        .all()
+    )
+    for loan in raw_loans:
         loan.check_and_update_status()
     db.session.commit()
+
+    # Group all loans belonging to the same person together (newest loan first within each person)
+    loans_by_borrower = defaultdict(list)
+    for loan in raw_loans:
+        borrower_key = loan.user_id if loan.user_id is not None else f"loan_{loan.id}"
+        loans_by_borrower[borrower_key].append(loan)
+
+    sorted_borrower_groups = sorted(
+        loans_by_borrower.values(),
+        key=lambda grp: grp[0].date_applied or datetime.min,
+        reverse=True,
+    )
+    all_loans = [loan for grp in sorted_borrower_groups for loan in grp]
 
     # 1. Core Capital Pools & Fee Breakdowns
     total_savings = db.session.query(func.sum(Savings.amount)).scalar() or 0.0
@@ -179,10 +197,10 @@ def dashboard():
     )
 
     all_expenses = (
-    Expense.query.options(joinedload(Expense.user))
-    .order_by(Expense.date_recorded.desc())
-    .all()
-)
+        Expense.query.options(joinedload(Expense.user))
+        .order_by(Expense.date_recorded.desc())
+        .all()
+    )
 
     return render_template(
         "finance/dashboard.html",
