@@ -1,5 +1,10 @@
 {% extends "base.html" %} {% block title %}Chairman Dashboard - AKSA SACCO{%
-endblock %} {% block content %}
+endblock %} {% block extra_head %}
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"
+/>
+{% endblock %} {% block content %}
 <style>
   .chair-dashboard-wrapper {
     padding-bottom: 6.5rem;
@@ -234,7 +239,11 @@ defined and current_user.avatar else none) %}
       </div>
 
       <!-- Profile & Account Savings Summary Card -->
-      <div class="chair-savings-hero p-4 mb-4">
+      <div
+        class="chair-savings-hero p-4 mb-4"
+        data-aos="fade-up"
+        data-aos-duration="600"
+      >
         <div
           class="d-flex justify-content-between align-items-center gap-3 mb-3"
         >
@@ -322,11 +331,11 @@ defined and current_user.avatar else none) %}
           </div>
         </div>
 
-        <div class="row g-2">
+        <div class="row g-2 text-center">
           <div class="col-3">
             <button
               type="button"
-              class="chair-quick-tile"
+              class="chair-quick-tile w-100"
               data-bs-toggle="modal"
               data-bs-target="#saveFridayModal"
             >
@@ -335,20 +344,18 @@ defined and current_user.avatar else none) %}
             </button>
           </div>
           <div class="col-3">
-            <button
-              type="button"
-              class="chair-quick-tile"
-              data-bs-toggle="modal"
-              data-bs-target="#applyLoanModal"
+            <a
+              href="{{ url_for('loans.apply_loan', source='chair') }}"
+              class="chair-quick-tile w-100 text-decoration-none"
             >
-              <i class="bi bi-arrow-down-left"></i>
+              <i class="bi bi-cash-stack"></i>
               <span>Loan</span>
-            </button>
+            </a>
           </div>
           <div class="col-3">
             <button
               type="button"
-              class="chair-quick-tile"
+              class="chair-quick-tile w-100"
               data-bs-toggle="modal"
               data-bs-target="#repayLoanModal"
             >
@@ -359,7 +366,7 @@ defined and current_user.avatar else none) %}
           <div class="col-3">
             <button
               type="button"
-              class="chair-quick-tile"
+              class="chair-quick-tile w-100"
               data-bs-toggle="modal"
               data-bs-target="#chairQuickMenuModal"
             >
@@ -375,6 +382,8 @@ defined and current_user.avatar else none) %}
         <div class="col-sm-6 col-xl-3">
           <div
             class="card border-0 shadow-sm rounded-3 bg-primary text-white p-3 h-100"
+            data-aos="fade-up"
+            data-aos-delay="0"
           >
             <div class="d-flex justify-content-between align-items-center">
               <div>
@@ -390,6 +399,8 @@ defined and current_user.avatar else none) %}
         <div class="col-sm-6 col-xl-3">
           <div
             class="card border-0 shadow-sm rounded-3 bg-warning text-dark p-3 h-100"
+            data-aos="fade-up"
+            data-aos-delay="80"
           >
             <div class="d-flex justify-content-between align-items-center">
               <div>
@@ -407,6 +418,8 @@ defined and current_user.avatar else none) %}
         <div class="col-sm-6 col-xl-3">
           <div
             class="card border-0 shadow-sm rounded-3 bg-success text-white p-3 h-100"
+            data-aos="fade-up"
+            data-aos-delay="160"
           >
             <div class="d-flex justify-content-between align-items-center">
               <div>
@@ -424,6 +437,8 @@ defined and current_user.avatar else none) %}
         <div class="col-sm-6 col-xl-3">
           <div
             class="card border-0 shadow-sm rounded-3 bg-danger text-white p-3 h-100"
+            data-aos="fade-up"
+            data-aos-delay="240"
           >
             <div class="d-flex justify-content-between align-items-center">
               <div>
@@ -454,8 +469,8 @@ defined and current_user.avatar else none) %}
             data-bs-target="#loans"
             type="button"
           >
-            <i class="bi bi-file-earmark-check me-1"></i> Pending Loan
-            Applications ({{ pending_loans|length if pending_loans else 0 }})
+            <i class="bi bi-file-earmark-check me-1"></i> Loan Application
+            Reviews ({{ pending_loans|length if pending_loans else 0 }})
           </button>
         </li>
         <li class="nav-item">
@@ -499,7 +514,7 @@ defined and current_user.avatar else none) %}
       <div class="tab-content" id="chairTabContent">
         <!-- Tab 1: Executive Loan Approvals -->
         <div class="tab-pane fade show active" id="loans" role="tabpanel">
-          <div class="card border-0 shadow-sm rounded-3">
+          <div class="card border-0 shadow-sm rounded-3" data-aos="fade-up">
             <div class="card-header bg-white py-3 border-0">
               <h5 class="fw-bold mb-0">
                 Loan Requests Awaiting Executive Approval
@@ -523,13 +538,21 @@ defined and current_user.avatar else none) %}
                     {% for loan in pending_loans %}
                     <tr>
                       <td>
-                        <div class="fw-bold">
-                          {{ loan.user.fname }} {{ loan.user.lname }}
-                        </div>
-                        <small class="text-muted"
-                          >@{{ loan.user.username }} | {{ loan.user.phone
-                          }}</small
+                        <a
+                          href="{{ url_for('chair.review_loan', loan_id=loan.id) }}"
+                          class="fw-bold text-decoration-none d-block"
                         >
+                          {{ loan.user.fname }} {{ loan.user.lname }}
+                        </a>
+                        <small class="text-muted">
+                          @{{ loan.user.username }} | {{ loan.user.phone }} {%
+                          if loan.dti_ratio is not none %} ·
+                          <strong
+                            class="{{ 'text-danger' if loan.dti_ratio > 45 else 'text-warning' if loan.dti_ratio > 35 else 'text-success' }}"
+                            >DTI {{ "{:.1f}".format(loan.dti_ratio) }}%</strong
+                          >
+                          {% endif %}
+                        </small>
                       </td>
                       <td class="fw-bold text-primary">
                         UGX {{ "{:,.2f}".format(loan.amount_requested) }}
@@ -607,7 +630,7 @@ defined and current_user.avatar else none) %}
 
         <!-- Tab 2: Loan Portfolio & Active Defaulters Oversight -->
         <div class="tab-pane fade" id="defaulters" role="tabpanel">
-          <div class="card border-0 shadow-sm rounded-3">
+          <div class="card border-0 shadow-sm rounded-3" data-aos="fade-up">
             <div class="card-header bg-white py-3 border-0">
               <h5 class="fw-bold mb-0">Active Loans Portfolio Oversight</h5>
             </div>
@@ -679,7 +702,7 @@ defined and current_user.avatar else none) %}
 
         <!-- Tab 3: Member Role Management Section -->
         <div class="tab-pane fade" id="roles" role="tabpanel">
-          <div class="card border-0 shadow-sm rounded-3">
+          <div class="card border-0 shadow-sm rounded-3" data-aos="fade-up">
             <div
               class="card-header bg-white py-3 border-0 d-flex flex-wrap justify-content-between align-items-center gap-2"
             >
@@ -768,7 +791,8 @@ defined and current_user.avatar else none) %}
                               value="member"
                               {%
                               if
-                              m.role=="member"
+                              m.role=""
+                              ="member"
                               %}selected{%
                               endif
                               %}
@@ -779,7 +803,8 @@ defined and current_user.avatar else none) %}
                               value="secretary"
                               {%
                               if
-                              m.role=="secretary"
+                              m.role=""
+                              ="secretary"
                               %}selected{%
                               endif
                               %}
@@ -790,7 +815,8 @@ defined and current_user.avatar else none) %}
                               value="treasurer"
                               {%
                               if
-                              m.role=="treasurer"
+                              m.role=""
+                              ="treasurer"
                               %}selected{%
                               endif
                               %}
@@ -801,7 +827,8 @@ defined and current_user.avatar else none) %}
                               value="finance"
                               {%
                               if
-                              m.role=="finance"
+                              m.role=""
+                              ="finance"
                               %}selected{%
                               endif
                               %}
@@ -812,7 +839,8 @@ defined and current_user.avatar else none) %}
                               value="chair"
                               {%
                               if
-                              m.role=="chair"
+                              m.role=""
+                              ="chair"
                               %}selected{%
                               endif
                               %}
@@ -850,7 +878,7 @@ defined and current_user.avatar else none) %}
 
         <!-- Tab 4: Governance Minutes Audit Log -->
         <div class="tab-pane fade" id="minutes" role="tabpanel">
-          <div class="card border-0 shadow-sm rounded-3">
+          <div class="card border-0 shadow-sm rounded-3" data-aos="fade-up">
             <div class="card-header bg-white py-3 border-0">
               <h5 class="fw-bold mb-0">Board Meeting Minutes Audit Log</h5>
             </div>
@@ -1006,16 +1034,6 @@ defined and current_user.avatar else none) %}
           >
             <i class="bi bi-piggy-bank text-primary me-2"></i>Savings
             Contribution
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-light text-start py-2 px-3 fw-semibold rounded-3"
-            data-bs-dismiss="modal"
-            data-bs-toggle="modal"
-            data-bs-target="#applyLoanModal"
-          >
-            <i class="bi bi-cash-stack text-warning me-2"></i>Loan Application
           </button>
 
           <button
@@ -1802,7 +1820,32 @@ defined and current_user.avatar else none) %}
   </div>
 </div>
 {% endblock %} {% block extra_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
 <script>
+  // Animate on Scroll (AOS) initialization + tab/modal refresh
+  (function () {
+    if (typeof AOS !== "undefined") {
+      AOS.init({
+        duration: 550,
+        easing: "ease-out-cubic",
+        once: false,
+        offset: 40,
+      });
+
+      document.querySelectorAll('[data-bs-toggle="tab"]').forEach((tabEl) => {
+        tabEl.addEventListener("shown.bs.tab", function () {
+          setTimeout(() => AOS.refreshHard(), 20);
+        });
+      });
+
+      document.querySelectorAll(".modal").forEach((modalEl) => {
+        modalEl.addEventListener("shown.bs.modal", function () {
+          setTimeout(() => AOS.refreshHard(), 20);
+        });
+      });
+    }
+  })();
+
   // Theme Selection (Light default on Chair Portal + Dark Theme toggle)
   (function () {
     const THEME_STORAGE_KEY = "aksa_chair_theme";
