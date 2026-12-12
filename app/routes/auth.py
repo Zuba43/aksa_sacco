@@ -259,8 +259,8 @@ def reset_request():
             return redirect(url_for('auth.verify_otp'))
             
         except Exception as e:
-            flash('Failed to send verification email. Please try again later.', 'danger')
-            print(f"MAIL ERROR: {str(e)}")
+            import traceback; traceback.print_exc()
+            flash(f'MAIL FAILED: {e}', 'danger')
             return redirect(url_for('auth.reset_request'))
 
     return render_template('auth/reset_request.html')

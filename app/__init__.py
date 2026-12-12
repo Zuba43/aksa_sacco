@@ -4,13 +4,13 @@ from flask_login import LoginManager
 from flask_wtf import CSRFProtect
 from config import Config
 from flask_mail import Mail
-from flask_migrate import Migrate  # <-- 1. ADD THIS
+from flask_migrate import Migrate
 
 db = SQLAlchemy()
 login_manager = LoginManager()
 csrf = CSRFProtect()
 mail = Mail()
-migrate = Migrate()  # <-- 2. ADD THIS
+migrate = Migrate()
 
 def create_app(config_class=Config):
     app = Flask(__name__)
@@ -21,7 +21,7 @@ def create_app(config_class=Config):
     mail.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
-    migrate.init_app(app, db)  # <-- 3. ADD THIS
+    migrate.init_app(app, db)
 
     # Flask-Login configuration
     login_manager.login_view = 'auth.login'
@@ -34,9 +34,11 @@ def create_app(config_class=Config):
     from app.routes.auth import auth_bp
     from app.routes.member import member_bp
     from app.routes.chair import chair_bp
+    from app.routes.loans import loans_bp
     
     
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(loans_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(member_bp)
     app.register_blueprint(chair_bp)

@@ -5,7 +5,6 @@ app = create_app()
 
 def seed_database():
     with app.app_context():
-        # Clear existing users or check if they exist
         print("-> Checking and seeding demo user accounts...")
 
         demo_users = [
@@ -21,20 +20,39 @@ def seed_database():
                 "nin": "CF1234567890AB",
                 "gender": "Female",
                 "dob": "1995-05-12",
-                # Emergency Contact 1
                 "emergency_name_1": "Alice Tumwine",
                 "emergency_phone_1": "0771000001",
                 "emergency_relation_1": "Mother",
-                # Emergency Contact 2
                 "emergency_name_2": "Robert Niwenyesiga",
                 "emergency_phone_2": "0771000002",
                 "emergency_relation_2": "Father",
-                # Contact 3: Next of Kin
                 "nok_name": "John Bosco",
                 "nok_phone": "0771122334",
                 "nok_relation": "Brother"
             },
-            
+            # --- NEW SECOND SECRETARY ---
+            {
+                "fname": "Peace",
+                "lname": "Atuhaire",
+                "username": "peace_sec",
+                "phone": "0787455261",
+                "email": "peace@aksa.com",
+                "password": "peace123!",
+                "role": "secretary",
+                "home_district": "Mbarara",
+                "nin": "CF9876543210CD",
+                "gender": "Female",
+                "dob": "1997-03-20",
+                "emergency_name_1": "Grace Atuhaire",
+                "emergency_phone_1": "0771000011",
+                "emergency_relation_1": "Mother",
+                "emergency_name_2": "James Atuhaire",
+                "emergency_phone_2": "0771000012",
+                "emergency_relation_2": "Father",
+                "nok_name": "Ivan Atuhaire",
+                "nok_phone": "0771122335",
+                "nok_relation": "Brother"
+            },
             {
                 "fname": "Arthur",
                 "lname": "Chair",
@@ -47,15 +65,12 @@ def seed_database():
                 "nin": "CM1111222233AA",
                 "gender": "Male",
                 "dob": "1985-02-15",
-                # Emergency Contact 1
                 "emergency_name_1": "Grace Chair",
                 "emergency_phone_1": "0779000001",
                 "emergency_relation_1": "Mother",
-                # Emergency Contact 2
                 "emergency_name_2": "Peter Chair",
                 "emergency_phone_2": "0779000002",
                 "emergency_relation_2": "Father",
-                # Contact 3: Next of Kin
                 "nok_name": "Sarah Chair",
                 "nok_phone": "0779988776",
                 "nok_relation": "Spouse"
@@ -72,20 +87,16 @@ def seed_database():
                 "nin": "CF4444555566BB",
                 "gender": "Female",
                 "dob": "1992-08-04",
-                # Emergency Contact 1
                 "emergency_name_1": "Martha Officer",
                 "emergency_phone_1": "0775000001",
                 "emergency_relation_1": "Mother",
-                # Emergency Contact 2
                 "emergency_name_2": "Paul Officer",
                 "emergency_phone_2": "0775000002",
                 "emergency_relation_2": "Guardian/Friend",
-                # Contact 3: Next of Kin
                 "nok_name": "David Officer",
                 "nok_phone": "0775544332",
                 "nok_relation": "Parent"
-            }
-            
+            },
         ]
 
         for u_data in demo_users:
@@ -102,7 +113,6 @@ def seed_database():
                     nin=u_data["nin"],
                     gender=u_data["gender"],
                     dob=u_data["dob"],
-                    # 3 Contacts mapping
                     emergency_name_1=u_data["emergency_name_1"],
                     emergency_phone_1=u_data["emergency_phone_1"],
                     emergency_relation_1=u_data["emergency_relation_1"],
@@ -112,7 +122,7 @@ def seed_database():
                     nok_name=u_data["nok_name"],
                     nok_phone=u_data["nok_phone"],
                     nok_relation=u_data["nok_relation"],
-                    is_active_account=True # Pre-activated for immediate testing
+                    is_active_account=True
                 )
                 user.set_password(u_data["password"])
                 db.session.add(user)

@@ -121,58 +121,111 @@ class Notification(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
+from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
 class Loan(db.Model):
     __tablename__ = "loans"
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
 
-    loan_type = db.Column(db.String(20), nullable=False)
+    loan_type = db.Column(db.String(20), nullable=False)          # "member" (10%/mo) or "non_member" (20%/mo)
     amount_requested = db.Column(db.Float, nullable=False)
     tenure_months = db.Column(db.Integer, nullable=False)
-    interest_rate = db.Column(db.Float, nullable=False)
+    interest_rate = db.Column(db.Float, nullable=False)           # 10.0 or 20.0 per month
     status = db.Column(db.String(20), default="Pending")
+
+    # DTI & affordability fields
+    monthly_income = db.Column(db.Float, nullable=False, default=0.0)
+    existing_monthly_debt = db.Column(db.Float, nullable=False, default=0.0)
+    dti_ratio = db.Column(db.Float, nullable=False, default=0.0)
+
+    purpose = db.Column(db.String(255), nullable=True)
 
     guarantor_name = db.Column(db.String(100), nullable=False)
     guarantor_email = db.Column(db.String(120), nullable=False)
     guarantor_phone = db.Column(db.String(20), nullable=False)
 
     date_applied = db.Column(db.DateTime, default=datetime.utcnow)
+    date_approved = db.Column(db.DateTime, nullable=True)
     amount_repaid = db.Column(db.Float, default=0.0)
 
     user = db.relationship("User", back_populates="loans")
+    
+    # Chairperson / Committee review fields
+    chair_recommendation = db.Column(db.String(60), nullable=True)
+    chair_notes = db.Column(db.Text, nullable=True)
+    date_reviewed = db.Column(db.DateTime, nullable=True)
+
+    @property
+    def compounding_cycles(self):
+        if self.status in ("Rejected", "Pending"):
+            return 0
+        start_dt = self.date_approved or self.date_applied or datetime.utcnow()
+        elapsed_days = max(0, (datetime.utcnow() - start_dt).days)
+        return (elapsed_days // 30) + 1
 
     @property
     def total_due(self):
-        return self.amount_requested * (1.0 + (self.interest_rate / 100.0))
+        principal = Decimal(str(self.amount_requested or 0.0))
+        cycles = self.compounding_cycles
+        if principal <= 0 or cycles <= 0:
+            return float(principal.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+        # 10% (or 20%) per 30-day cycle; unpaid balance rolls into next cycle's base
+        rate_factor = Decimal("1") + (Decimal(str(self.interest_rate or 0.0)) / Decimal("100"))
+        due = principal * (rate_factor ** cycles)
+        return float(due.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
     @property
     def total_repaid(self):
-        return self.amount_repaid or 0.0
+        return float(Decimal(str(self.amount_repaid or 0.0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
     @property
     def balance_remaining(self):
-        return max(0.0, self.total_due - self.total_repaid)
+        if self.status in ("Fully Paid", "Rejected"):
+            return 0.0
+        remaining = Decimal(str(self.total_due)) - Decimal(str(self.total_repaid))
+        return float(max(Decimal("0.00"), remaining).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+    def calculate_dti(self) -> float:
+        """
+        Monthly debt burden = existing monthly debt + Month-1 installment
+        Month-1 installment = (Principal / tenure_months) + (Principal * monthly_rate)
+        """
+        income = Decimal(str(self.monthly_income or 0.0))
+        if income <= 0:
+            return 0.0
+        principal = Decimal(str(self.amount_requested or 0.0))
+        months = max(1, int(self.tenure_months or 1))
+        monthly_rate = Decimal(str(self.interest_rate or 0.0)) / Decimal("100")
+
+        month_1_installment = (principal / Decimal(months)) + (principal * monthly_rate)
+        total_monthly_burden = Decimal(str(self.existing_monthly_debt or 0.0)) + month_1_installment
+        dti = (total_monthly_burden / income) * Decimal("100")
+        return float(dti.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
     def check_and_update_status(self):
-        # Force 'Fully Paid' immediately if the balance is cleared
-        if self.balance_remaining <= 0:
+        if self.status == "Rejected":
+            return self.status
+
+        if self.status in ("Approved", "Active", "Defaulted") and self.balance_remaining <= 0:
             self.status = "Fully Paid"
             return self.status
 
-        if self.status in ["Rejected", "Fully Paid"]:
+        if self.status == "Fully Paid":
             return self.status
 
         now = datetime.utcnow()
-        delta_days = (now - self.date_applied).days
+        start_dt = self.date_approved or self.date_applied or now
+        delta_days = (now - start_dt).days
 
-        if self.status in ["Approved", "Active", "Pending"] and delta_days >= 90:
+        if self.status in ("Approved", "Active") and delta_days >= 90:
             self.status = "Defaulted"
-        elif self.status in ["Pending", "Approved"] and self.amount_repaid > 0:
+        elif self.status == "Approved" and (self.amount_repaid or 0.0) > 0:
             self.status = "Active"
 
         return self.status
-
 
 class Expense(db.Model):
     __tablename__ = "expenses"
