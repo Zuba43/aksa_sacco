@@ -123,6 +123,7 @@ class Notification(db.Model):
 
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
+
 class Loan(db.Model):
     __tablename__ = "loans"
 
@@ -146,19 +147,30 @@ class Loan(db.Model):
     guarantor_email = db.Column(db.String(120), nullable=False)
     guarantor_phone = db.Column(db.String(20), nullable=False)
 
+    # Lifecycle & repayment tracking
     date_applied = db.Column(db.DateTime, default=datetime.utcnow)
     date_approved = db.Column(db.DateTime, nullable=True)
     amount_repaid = db.Column(db.Float, default=0.0)
+    last_repaid_at = db.Column(db.DateTime, nullable=True)
+    date_fully_paid = db.Column(db.DateTime, nullable=True)
 
-    user = db.relationship("User", back_populates="loans")
-    
     # Chairperson / Committee review fields
     chair_recommendation = db.Column(db.String(60), nullable=True)
     chair_notes = db.Column(db.Text, nullable=True)
     date_reviewed = db.Column(db.DateTime, nullable=True)
 
+    # Relationships
+    user = db.relationship("User", back_populates="loans")
+    repayments = db.relationship(
+        "LoanRepayment",
+        back_populates="loan",
+        order_by="LoanRepayment.date_paid.desc()",
+        cascade="all, delete-orphan",
+        lazy=True,
+    )
+
     @property
-    def compounding_cycles(self):
+    def compounding_cycles(self) -> int:
         if self.status in ("Rejected", "Pending"):
             return 0
         start_dt = self.date_approved or self.date_applied or datetime.utcnow()
@@ -166,7 +178,7 @@ class Loan(db.Model):
         return (elapsed_days // 30) + 1
 
     @property
-    def total_due(self):
+    def total_due(self) -> float:
         principal = Decimal(str(self.amount_requested or 0.0))
         cycles = self.compounding_cycles
         if principal <= 0 or cycles <= 0:
@@ -178,15 +190,30 @@ class Loan(db.Model):
         return float(due.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
     @property
-    def total_repaid(self):
-        return float(Decimal(str(self.amount_repaid or 0.0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    def total_repaid(self) -> float:
+        return float(
+            Decimal(str(self.amount_repaid or 0.0)).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+        )
 
     @property
-    def balance_remaining(self):
+    def balance_remaining(self) -> float:
         if self.status in ("Fully Paid", "Rejected"):
             return 0.0
         remaining = Decimal(str(self.total_due)) - Decimal(str(self.total_repaid))
-        return float(max(Decimal("0.00"), remaining).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        return float(
+            max(Decimal("0.00"), remaining).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+        )
+
+    @property
+    def last_repayment_date(self):
+        """Returns the timestamp of the most recent installment payment."""
+        if self.repayments:
+            return self.repayments[0].date_paid
+        return self.last_repaid_at
 
     def calculate_dti(self) -> float:
         """
@@ -205,18 +232,60 @@ class Loan(db.Model):
         dti = (total_monthly_burden / income) * Decimal("100")
         return float(dti.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
-    def check_and_update_status(self):
+    def record_repayment(
+        self,
+        amount: float,
+        paid_by_user_id: int | None = None,
+        payment_method: str | None = None,
+        reference: str | None = None,
+        notes: str | None = None,
+        paid_at: datetime | None = None,
+    ) -> "LoanRepayment":
+        """Records an installment payment, updates timestamps, and refreshes loan status."""
+        now = paid_at or datetime.utcnow()
+        payment_decimal = Decimal(str(amount)).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+        if payment_decimal <= Decimal("0.00"):
+            raise ValueError("Repayment amount must be greater than zero.")
+
+        current_repaid = Decimal(str(self.amount_repaid or 0.0))
+        self.amount_repaid = float(
+            (current_repaid + payment_decimal).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+        )
+        self.last_repaid_at = now
+
+        repayment = LoanRepayment(
+            loan_id=self.id,
+            user_id=paid_by_user_id or self.user_id,
+            amount=float(payment_decimal),
+            date_paid=now,
+            payment_method=payment_method,
+            reference=reference,
+            notes=notes,
+        )
+        db.session.add(repayment)
+
+        self.check_and_update_status(now=now)
+        return repayment
+
+    def check_and_update_status(self, now: datetime | None = None) -> str:
+        now = now or datetime.utcnow()
+
         if self.status == "Rejected":
             return self.status
 
         if self.status in ("Approved", "Active", "Defaulted") and self.balance_remaining <= 0:
             self.status = "Fully Paid"
+            if not self.date_fully_paid:
+                self.date_fully_paid = now
             return self.status
 
         if self.status == "Fully Paid":
             return self.status
 
-        now = datetime.utcnow()
         start_dt = self.date_approved or self.date_applied or now
         delta_days = (now - start_dt).days
 
@@ -227,6 +296,23 @@ class Loan(db.Model):
 
         return self.status
 
+
+class LoanRepayment(db.Model):
+    __tablename__ = "loan_repayments"
+
+    id = db.Column(db.Integer, primary_key=True)
+    loan_id = db.Column(db.Integer, db.ForeignKey("loans.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+
+    amount = db.Column(db.Float, nullable=False)
+    date_paid = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    payment_method = db.Column(db.String(40), nullable=True)   # e.g. "MTN MoMo", "Airtel Money", "Cash"
+    reference = db.Column(db.String(100), nullable=True)
+    notes = db.Column(db.String(255), nullable=True)
+
+    loan = db.relationship("Loan", back_populates="repayments")
+    user = db.relationship("User", backref=db.backref("loan_repayments", lazy=True))
+    
 class Expense(db.Model):
     __tablename__ = "expenses"
 
