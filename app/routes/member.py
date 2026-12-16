@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request,session
 from flask_login import login_required, current_user
-from app.models import Savings, Loan, Notification, Minute, FineFee
+from app.models import Savings, Loan, Notification, Minute, FineFee,LoanRepayment
 from app import db
 import uuid
 from app.utils import send_guarantor_notification
@@ -20,7 +20,7 @@ def dashboard():
     projected_profit = total_savings * 0.05
 
     user_loans = Loan.query.filter_by(user_id=current_user.id).order_by(Loan.date_applied.desc()).all()
-    
+
     # Automatically evaluate statuses
     status_updated = False
     for loan in user_loans:
@@ -37,20 +37,61 @@ def dashboard():
     ).order_by(Notification.created_at.desc()).all()
 
     recent_minutes = Minute.query.order_by(Minute.created_at.desc()).limit(5).all()
-    
     fines_fees = FineFee.query.filter_by(user_id=current_user.id).all()
+    loan_repayments = (
+        LoanRepayment.query.filter_by(user_id=current_user.id)
+        .order_by(LoanRepayment.date_paid.desc())
+        .all()
+    )
 
     recent_transactions = []
+
+    # 1. Savings Deposits (Credits / Money In to Member Savings)
+    for s in user_savings:
+        recent_transactions.append({
+            'date': s.date_recorded,
+            'type': f"Savings Deposit ({s.deposit_type or 'Friday'})",
+            'amount': s.amount,
+            'is_credit': True,
+            'badge': 'Savings Ledger',
+        })
+
+    # 2. Loan Installment Repayments (Payments Made by Member)
+    for rep in loan_repayments:
+        method_label = f" · {rep.payment_method}" if rep.payment_method else ""
+        recent_transactions.append({
+            'date': rep.date_paid,
+            'type': f"Loan Repayment (Loan #{rep.loan_id})",
+            'amount': rep.amount,
+            'is_credit': False,
+            'badge': f"Installment Paid{method_label}",
+        })
+
+    # 3. Approved / Disbursed Loans (Credits Received)
+    for loan in user_loans:
+        if loan.status in ('Approved', 'Active', 'Fully Paid', 'Defaulted') and loan.date_approved:
+            recent_transactions.append({
+                'date': loan.date_approved,
+                'type': f"Loan Disbursed (#{loan.id})",
+                'amount': loan.amount_requested,
+                'is_credit': True,
+                'badge': 'Loan Credit',
+            })
+
+    # 4. Fines & Fees (Debits / Charges)
     for ff in fines_fees:
         recent_transactions.append({
             'date': ff.date_recorded,
             'type': f"Fine/Fee: {ff.fee_type}",
             'amount': ff.amount,
             'is_credit': False,
-            'badge': 'bg-danger' if ff.status == 'Unpaid' else 'bg-secondary'
+            'badge': f"Fee · {ff.status or 'Recorded'}",
         })
 
-    recent_transactions.sort(key=lambda x: x['date'] if x['date'] else datetime.min, reverse=True)
+    recent_transactions.sort(
+        key=lambda x: x['date'] if x['date'] else datetime.min,
+        reverse=True,
+    )
     recent_transactions = recent_transactions[:5]
 
     return render_template(
@@ -62,9 +103,8 @@ def dashboard():
         notifications=notifications,
         recent_minutes=recent_minutes,
         recent_transactions=recent_transactions,
-        tx_token=tx_token
+        tx_token=tx_token,
     )
-
 
 def issue_savings_token():
     token = str(uuid.uuid4())
@@ -242,43 +282,59 @@ def apply_loan():
 @login_required
 def repay_loan():
     loan_id = request.form.get('loan_id', type=int)
-    repayment_amount = float(request.form.get('repayment_amount', 0))
+    try:
+        repayment_amount = float(request.form.get('repayment_amount', 0))
+    except (TypeError, ValueError):
+        repayment_amount = 0.0
 
     if not loan_id or repayment_amount <= 0:
         flash("Invalid repayment details provided.", "danger")
         return redirect(request.referrer or url_for('member.dashboard'))
 
-    # Allow finance/treasurers or the loan owner to submit payments
     loan = Loan.query.filter_by(id=loan_id).first()
-
     if not loan:
         flash("Loan record not found.", "danger")
         return redirect(request.referrer or url_for('member.dashboard'))
 
-    if loan.status not in ['Approved', 'Active', 'Defaulted']:
-        flash("Repayments can only be made against active, approved, or at-risk loans.", "warning")
+    is_officer = getattr(current_user, 'role', '') in ('finance', 'treasurer', 'chair')
+    if loan.user_id != current_user.id and not is_officer:
+        flash("You are not authorized to record a repayment for this loan.", "danger")
         return redirect(request.referrer or url_for('member.dashboard'))
 
+    if loan.status not in ['Approved', 'Active', 'Defaulted']:
+        flash("Repayments can only be made against active, approved, or defaulted loans.", "warning")
+        return redirect(request.referrer or url_for('member.dashboard'))
+
+    payment_method = (request.form.get('payment_method') or '').strip() or None
+    reference = (request.form.get('reference') or '').strip() or None
+    notes = (
+        f"Recorded by {current_user.fname} {current_user.lname}"
+        if loan.user_id != current_user.id
+        else None
+    )
+
     try:
-        # Increment amount repaid directly
-        loan.amount_repaid = (loan.amount_repaid or 0.0) + repayment_amount
-        total_due = loan.total_due
-
-        # Update status check
-        if loan.amount_repaid >= total_due:
-            loan.status = 'Fully Paid'
-            flash(f"Repayment of UGX {repayment_amount:,.2f} recorded! Loan #{loan.id} is now fully settled.", "success")
-        else:
-            loan.status = 'Active'  
-            remaining = loan.balance_remaining
-            flash(f"Repayment of UGX {repayment_amount:,.2f} recorded. Remaining balance: UGX {remaining:,.2f}.", "success")
-
+        loan.record_repayment(
+            amount=repayment_amount,
+            paid_by_user_id=loan.user_id,  # Attributes the repayment to the borrower's ledger
+            payment_method=payment_method,
+            reference=reference,
+            notes=notes,
+        )
         db.session.commit()
 
+        if loan.status == 'Fully Paid':
+            flash(
+                f"Repayment of UGX {repayment_amount:,.2f} recorded! Loan #{loan.id} is now fully settled.",
+                "success",
+            )
+        else:
+            flash(
+                f"Repayment of UGX {repayment_amount:,.2f} recorded. Remaining balance: UGX {loan.balance_remaining:,.2f}.",
+                "success",
+            )
     except Exception as e:
         db.session.rollback()
         flash(f"An error occurred while processing your repayment: {str(e)}", "danger")
 
-    # Redirect back to whichever dashboard the officer was on (finance or member)
     return redirect(request.referrer or url_for('member.dashboard'))
-

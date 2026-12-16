@@ -184,7 +184,6 @@ class Loan(db.Model):
         if principal <= 0 or cycles <= 0:
             return float(principal.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
-        # 10% (or 20%) per 30-day cycle; unpaid balance rolls into next cycle's base
         rate_factor = Decimal("1") + (Decimal(str(self.interest_rate or 0.0)) / Decimal("100"))
         due = principal * (rate_factor ** cycles)
         return float(due.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
@@ -216,10 +215,6 @@ class Loan(db.Model):
         return self.last_repaid_at
 
     def calculate_dti(self) -> float:
-        """
-        Monthly debt burden = existing monthly debt + Month-1 installment
-        Month-1 installment = (Principal / tenure_months) + (Principal * monthly_rate)
-        """
         income = Decimal(str(self.monthly_income or 0.0))
         if income <= 0:
             return 0.0
@@ -241,7 +236,6 @@ class Loan(db.Model):
         notes: str | None = None,
         paid_at: datetime | None = None,
     ) -> "LoanRepayment":
-        """Records an installment payment, updates timestamps, and refreshes loan status."""
         now = paid_at or datetime.utcnow()
         payment_decimal = Decimal(str(amount)).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP
@@ -306,7 +300,7 @@ class LoanRepayment(db.Model):
 
     amount = db.Column(db.Float, nullable=False)
     date_paid = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    payment_method = db.Column(db.String(40), nullable=True)   # e.g. "MTN MoMo", "Airtel Money", "Cash"
+    payment_method = db.Column(db.String(40), nullable=True)
     reference = db.Column(db.String(100), nullable=True)
     notes = db.Column(db.String(255), nullable=True)
 
