@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request,session
+from flask import Blueprint, render_template, redirect, url_for, flash, request,session,current_app
 from flask_login import login_required, current_user
 from app.models import User, Loan, Minute, Notification, Savings
 from datetime import datetime
@@ -115,6 +115,51 @@ def review_loan(loan_id):
     return render_template("chair/review_loan.html", loan=loan)
 
 
+
+def _apply_loan_decision(loan: Loan, new_status: str):
+    now = datetime.utcnow()
+    chair_notes = (request.form.get("chair_notes") or "").strip()
+    recommendation = (request.form.get("recommendation") or "").strip()
+
+    loan.status = new_status
+    loan.date_reviewed = now
+    loan.chair_notes = chair_notes or None
+
+    if new_status == "Approved":
+        loan.date_approved = now
+        loan.chair_recommendation = recommendation or "Approve as Requested"
+        notif_title = "Loan Approved by Chairman"
+        notif_msg = (
+            f"Your loan request of UGX {loan.amount_requested:,.2f} has been "
+            f"approved by the SACCO Chairman."
+            + (f" Chairperson notes: {chair_notes}" if chair_notes else "")
+        )
+        flash_msg = (
+            f"Loan request for UGX {loan.amount_requested:,.2f} approved and set to Approved."
+        )
+        flash_cat = "success"
+    else:
+        loan.chair_recommendation = recommendation or "Decline Due to DTI / Risk"
+        notif_title = "Loan Request Rejected"
+        notif_msg = (
+            f"Your loan request of UGX {loan.amount_requested:,.2f} was not "
+            f"approved after executive review."
+            + (f" Reason/Notes: {chair_notes}" if chair_notes else "")
+        )
+        flash_msg = f"Loan request of UGX {loan.amount_requested:,.2f} rejected."
+        flash_cat = "warning"
+
+    notif = Notification(
+        user_id=loan.user_id,
+        title=notif_title,
+        message=notif_msg,
+        category="loan",
+    )
+    db.session.add(notif)
+    db.session.commit()
+    flash(flash_msg, flash_cat)
+
+
 @chair_bp.route("/loan/approve/<int:loan_id>", methods=["POST"])
 @login_required
 def approve_loan(loan_id):
@@ -123,33 +168,14 @@ def approve_loan(loan_id):
         return unauthorized
 
     loan = Loan.query.get_or_404(loan_id)
-    now = datetime.utcnow()
-    chair_notes = (request.form.get("chair_notes") or "").strip()
-    recommendation = (request.form.get("recommendation") or "").strip()
+    try:
+        _apply_loan_decision(loan, "Approved")
+    except Exception as exc:
+        db.session.rollback()
+        current_app.logger.exception("Error approving loan %s: %s", loan_id, exc)
+        flash(f"Failed to save approval to database: {exc}", "danger")
+        return redirect(url_for("chair.review_loan", loan_id=loan_id))
 
-    loan.status = "Approved"
-    loan.date_approved = now
-    loan.date_reviewed = now
-    loan.chair_recommendation = recommendation or "Approve as Requested"
-    loan.chair_notes = chair_notes or None
-
-    note_suffix = f" Chairperson notes: {chair_notes}" if chair_notes else ""
-    notif = Notification(
-        user_id=loan.user_id,
-        title="Loan Approved by Chairman",
-        message=(
-            f"Your loan request of UGX {loan.amount_requested:,.2f} has been "
-            f"approved by the SACCO Chairman.{note_suffix}"
-        ),
-        category="loan",
-    )
-    db.session.add(notif)
-    db.session.commit()
-
-    flash(
-        f"Loan request for UGX {loan.amount_requested:,.2f} approved successfully.",
-        "success",
-    )
     return redirect(url_for("chair.dashboard"))
 
 
@@ -161,30 +187,12 @@ def reject_loan(loan_id):
         return unauthorized
 
     loan = Loan.query.get_or_404(loan_id)
-    now = datetime.utcnow()
-    chair_notes = (request.form.get("chair_notes") or "").strip()
-    recommendation = (request.form.get("recommendation") or "").strip()
+    try:
+        _apply_loan_decision(loan, "Rejected")
+    except Exception as exc:
+        db.session.rollback()
+        current_app.logger.exception("Error rejecting loan %s: %s", loan_id, exc)
+        flash(f"Failed to save rejection to database: {exc}", "danger")
+        return redirect(url_for("chair.review_loan", loan_id=loan_id))
 
-    loan.status = "Rejected"
-    loan.date_reviewed = now
-    loan.chair_recommendation = recommendation or "Decline Due to DTI / Risk"
-    loan.chair_notes = chair_notes or None
-
-    reason_suffix = f" Reason/Notes: {chair_notes}" if chair_notes else ""
-    notif = Notification(
-        user_id=loan.user_id,
-        title="Loan Request Rejected",
-        message=(
-            f"Your loan request of UGX {loan.amount_requested:,.2f} was not "
-            f"approved after executive review.{reason_suffix}"
-        ),
-        category="loan",
-    )
-    db.session.add(notif)
-    db.session.commit()
-
-    flash(
-        f"Loan request of UGX {loan.amount_requested:,.2f} rejected.",
-        "warning",
-    )
     return redirect(url_for("chair.dashboard"))

@@ -10,7 +10,6 @@ endblock %} {% block extra_head %}
     padding-bottom: 6.5rem;
   }
 
-  /* Profile & Savings Summary Card (Matches Reference) */
   .chair-savings-hero {
     background: linear-gradient(135deg, #6b5ce7 0%, #5848d6 55%, #4938c4 100%);
     color: #ffffff;
@@ -26,13 +25,6 @@ endblock %} {% block extra_head %}
     border: 2px solid rgba(255, 255, 255, 0.55);
     background: rgba(255, 255, 255, 0.16);
     flex-shrink: 0;
-  }
-
-  .chair-avatar-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
   }
 
   .chair-hero-icon-btn {
@@ -96,7 +88,6 @@ endblock %} {% block extra_head %}
     font-size: 1.15rem;
   }
 
-  /* Dark / Light Theme Support */
   body.aksa-dark-theme {
     background-color: #11131a !important;
     color: #f1f5f9;
@@ -139,7 +130,6 @@ endblock %} {% block extra_head %}
     border-color: rgba(255, 255, 255, 0.14);
   }
 
-  /* Floating Bottom Pill Dock */
   .floating-pill-dock {
     position: fixed;
     left: 50%;
@@ -220,10 +210,8 @@ current_user.profile_pic else (current_user.avatar if current_user.avatar is
 defined and current_user.avatar else none) %}
 
 <div class="container-fluid py-4 px-3 px-md-4 chair-dashboard-wrapper">
-  <!-- MAIN CHAIRMAN CONTENT AREA -->
   <div class="row justify-content-center">
     <div class="col-12 col-xl-11">
-      <!-- Executive Header Banner -->
       <div
         class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4"
       >
@@ -289,7 +277,6 @@ defined and current_user.avatar else none) %}
             >
               <i class="bi bi-brightness-high js-theme-icon"></i>
             </button>
-            {% if url_for('auth.logout') is defined %}
             <a
               href="{{ url_for('auth.logout') }}"
               class="chair-hero-icon-btn"
@@ -297,7 +284,6 @@ defined and current_user.avatar else none) %}
             >
               <i class="bi bi-box-arrow-right"></i>
             </a>
-            {% endif %}
           </div>
         </div>
 
@@ -377,7 +363,7 @@ defined and current_user.avatar else none) %}
         </div>
       </div>
 
-      <!-- Key Performance Indicators (Metrics) -->
+      <!-- KPI Cards -->
       <div class="row g-3 mb-4">
         <div class="col-sm-6 col-xl-3">
           <div
@@ -574,6 +560,13 @@ defined and current_user.avatar else none) %}
                       </td>
                       <td>
                         <div class="d-flex gap-1">
+                          <a
+                            href="{{ url_for('chair.review_loan', loan_id=loan.id) }}"
+                            class="btn btn-outline-primary btn-sm px-2"
+                            title="Review with Notes"
+                          >
+                            <i class="bi bi-pencil-square"></i>
+                          </a>
                           <form
                             method="POST"
                             action="{{ url_for('chair.approve_loan', loan_id=loan.id) }}"
@@ -700,7 +693,7 @@ defined and current_user.avatar else none) %}
           </div>
         </div>
 
-        <!-- Tab 3: Member Role Management Section -->
+        <!-- Tab 3: Member Role Management -->
         <div class="tab-pane fade" id="roles" role="tabpanel">
           <div class="card border-0 shadow-sm rounded-3" data-aos="fade-up">
             <div
@@ -791,8 +784,7 @@ defined and current_user.avatar else none) %}
                               value="member"
                               {%
                               if
-                              m.role=""
-                              ="member"
+                              m.role=="member"
                               %}selected{%
                               endif
                               %}
@@ -803,8 +795,7 @@ defined and current_user.avatar else none) %}
                               value="secretary"
                               {%
                               if
-                              m.role=""
-                              ="secretary"
+                              m.role=="secretary"
                               %}selected{%
                               endif
                               %}
@@ -815,8 +806,7 @@ defined and current_user.avatar else none) %}
                               value="treasurer"
                               {%
                               if
-                              m.role=""
-                              ="treasurer"
+                              m.role=="treasurer"
                               %}selected{%
                               endif
                               %}
@@ -827,8 +817,7 @@ defined and current_user.avatar else none) %}
                               value="finance"
                               {%
                               if
-                              m.role=""
-                              ="finance"
+                              m.role=="finance"
                               %}selected{%
                               endif
                               %}
@@ -839,8 +828,7 @@ defined and current_user.avatar else none) %}
                               value="chair"
                               {%
                               if
-                              m.role=""
-                              ="chair"
+                              m.role=="chair"
                               %}selected{%
                               endif
                               %}
@@ -925,7 +913,7 @@ defined and current_user.avatar else none) %}
   </div>
 </div>
 
-<!-- ================= FLOATING BOTTOM PILL NAVIGATION ================= -->
+<!-- Floating Bottom Pill Navigation -->
 <nav
   class="floating-pill-dock"
   id="chairFloatingNav"
@@ -940,7 +928,6 @@ defined and current_user.avatar else none) %}
     <i class="bi bi-house-door-fill"></i>
     <span class="pill-label">Home</span>
   </button>
-
   <button
     type="button"
     class="floating-pill-btn"
@@ -951,7 +938,6 @@ defined and current_user.avatar else none) %}
     <i class="bi bi-piggy-bank"></i>
     <span class="pill-label">Save</span>
   </button>
-
   <button
     type="button"
     class="floating-pill-btn"
@@ -962,18 +948,16 @@ defined and current_user.avatar else none) %}
     <i class="bi bi-journal-text"></i>
     <span class="pill-label">Ledger</span>
   </button>
-
   <button
     type="button"
     class="floating-pill-btn"
     data-bs-toggle="modal"
     data-bs-target="#viewSavingsModal"
-    title="My Wallet (UGX {{ '{:,.0f}'.format(current_user_savings|default(0.0)) }})"
+    title="My Wallet"
   >
     <i class="bi bi-wallet2"></i>
     <span class="pill-label">Wallet</span>
   </button>
-
   <button
     type="button"
     class="floating-pill-btn"
@@ -985,844 +969,9 @@ defined and current_user.avatar else none) %}
     <span class="pill-label">More</span>
   </button>
 </nav>
-
-<!-- ================= MODAL CONTAINERS ================= -->
-
-<!-- Modal 0: Quick Actions & Theme Sheet (Triggered by Grid Icon in Floating Dock) -->
-<div
-  class="modal fade"
-  id="chairQuickMenuModal"
-  tabindex="-1"
-  aria-hidden="true"
->
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow rounded-4">
-      <div class="modal-header bg-dark text-white py-3">
-        <h5 class="modal-title fw-bold">
-          <i class="bi bi-grid-fill me-2"></i>Executive &amp; Member Actions
-        </h5>
-        <button
-          type="button"
-          class="btn-close btn-close-white"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
-      </div>
-      <div class="modal-body p-3">
-        <div class="d-grid gap-2">
-          <button
-            type="button"
-            class="btn btn-light text-start d-flex justify-content-between align-items-center py-2 px-3 fw-semibold rounded-3"
-            data-bs-dismiss="modal"
-            data-bs-toggle="modal"
-            data-bs-target="#viewSavingsModal"
-          >
-            <span
-              ><i class="bi bi-wallet2 text-success me-2"></i>My Wallet</span
-            >
-            <span class="badge bg-success bg-opacity-10 text-success">
-              UGX {{ "{:,.0f}".format(current_user_savings|default(0.0)) }}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-light text-start py-2 px-3 fw-semibold rounded-3"
-            data-bs-dismiss="modal"
-            data-bs-toggle="modal"
-            data-bs-target="#saveFridayModal"
-          >
-            <i class="bi bi-piggy-bank text-primary me-2"></i>Savings
-            Contribution
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-light text-start py-2 px-3 fw-semibold rounded-3"
-            data-bs-dismiss="modal"
-            data-bs-toggle="modal"
-            data-bs-target="#repayLoanModal"
-          >
-            <i class="bi bi-arrow-return-left text-danger me-2"></i>Loan
-            Repayment
-          </button>
-
-          <hr class="my-1" />
-
-          <button
-            type="button"
-            class="btn btn-outline-primary text-start py-2 px-3 fw-semibold rounded-3"
-            data-bs-dismiss="modal"
-            data-bs-toggle="modal"
-            data-bs-target="#manageRolesModal"
-          >
-            <i class="bi bi-shield-person me-2"></i>Assign Member Roles
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-dark text-start py-2 px-3 fw-semibold rounded-3"
-            data-bs-dismiss="modal"
-            data-bs-toggle="modal"
-            data-bs-target="#transactionHistoryModal"
-          >
-            <i class="bi bi-clock-history me-2"></i>Transaction History
-          </button>
-
-          <hr class="my-1" />
-
-          <!-- Theme Selection Buttons inside Quick Menu -->
-          <div class="d-flex gap-2 pt-1">
-            <button
-              type="button"
-              id="selectLightThemeBtn"
-              class="btn btn-primary w-50 py-2 fw-semibold rounded-3"
-            >
-              <i class="bi bi-sun-fill me-1"></i> Light Theme
-            </button>
-            <button
-              type="button"
-              id="selectDarkThemeBtn"
-              class="btn btn-outline-dark w-50 py-2 fw-semibold rounded-3"
-            >
-              <i class="bi bi-moon-stars-fill me-1"></i> Dark Theme
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal 1: Flexible Savings Modal (ID FIXED to #saveFridayModal) -->
-<div class="modal fade" id="saveFridayModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-success text-white">
-        <h5 class="modal-title fw-bold" id="savingsModalTitle">
-          <i class="bi bi-piggy-bank me-2"></i>Make a Deposit
-        </h5>
-        <button
-          type="button"
-          class="btn-close btn-close-white"
-          data-bs-dismiss="modal"
-        ></button>
-      </div>
-      <form
-        method="POST"
-        action="{{ url_for('member.save_friday') }}"
-        id="saveFridayForm"
-      >
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        <input type="hidden" name="tx_token" value="{{ tx_token }}" />
-        <div class="modal-body p-4">
-          <!-- Saving Period Selection -->
-          <div class="mb-3">
-            <label for="savingPeriod" class="form-label fw-semibold"
-              >Saving Period</label
-            >
-            <select
-              name="saving_period"
-              id="savingPeriod"
-              class="form-select form-select-lg"
-              required
-            >
-              <option value="friday" selected>Friday (Weekly)</option>
-              <option value="custom">Custom (Select Months)</option>
-            </select>
-          </div>
-
-          <!-- Friday Calendar Picker (Shown when 'friday' is selected) -->
-          <div class="mb-3" id="fridayCalendarContainer">
-            <label class="form-label fw-semibold">Select Friday Date</label>
-            <input
-              type="hidden"
-              name="friday_date"
-              id="selectedFridayDate"
-              required
-            />
-
-            <div class="border rounded p-3 bg-light">
-              <div
-                class="d-flex justify-content-between align-items-center mb-2"
-              >
-                <button
-                  type="button"
-                  class="btn btn-sm btn-outline-secondary"
-                  id="prevMonthBtn"
-                >
-                  <i class="bi bi-chevron-left"></i>
-                </button>
-                <span class="fw-bold text-dark" id="calendarMonthYear"></span>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-outline-secondary"
-                  id="nextMonthBtn"
-                >
-                  <i class="bi bi-chevron-right"></i>
-                </button>
-              </div>
-
-              <div class="table-responsive">
-                <table class="table table-borderless table-sm text-center mb-0">
-                  <thead>
-                    <tr class="text-muted small">
-                      <th>Sun</th>
-                      <th>Mon</th>
-                      <th>Tue</th>
-                      <th>Wed</th>
-                      <th>Thu</th>
-                      <th class="text-success fw-bold">Fri</th>
-                      <th>Sat</th>
-                    </tr>
-                  </thead>
-                  <tbody id="calendarGridBody"></tbody>
-                </table>
-              </div>
-
-              <div
-                class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center small"
-              >
-                <span class="text-muted">Selected Friday:</span>
-                <span class="fw-bold text-success" id="selectedFridayDisplay"
-                  >None selected</span
-                >
-              </div>
-            </div>
-            <div class="form-text text-danger d-none" id="fridayError">
-              Please select a Friday from the calendar.
-            </div>
-          </div>
-
-          <!-- Custom Months Checkboxes (Hidden by default) -->
-          <div class="mb-3 d-none" id="customMonthsContainer">
-            <label class="form-label fw-semibold">Select Months</label>
-            <div class="row g-2 border rounded p-2 bg-light mx-0">
-              {% set months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul',
-              'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] %} {% for month in months %}
-              <div class="col-4">
-                <div class="form-check">
-                  <input
-                    class="form-check-input custom-month-checkbox"
-                    type="checkbox"
-                    name="custom_months"
-                    value="{{ month }}"
-                    id="month_{{ month }}"
-                  />
-                  <label class="form-check-label" for="month_{{ month }}">
-                    {{ month }}
-                  </label>
-                </div>
-              </div>
-              {% endfor %}
-            </div>
-            <div class="form-text text-danger d-none" id="monthError">
-              Please select at least one month.
-            </div>
-          </div>
-
-          <!-- Amount Input -->
-          <div class="mb-2">
-            <label for="depositAmount" class="form-label fw-semibold">
-              Amount to Deposit (UGX)
-            </label>
-            <input
-              type="number"
-              id="depositAmount"
-              name="amount"
-              class="form-control form-control-lg"
-              min="2000"
-              max="25000"
-              step="500"
-              value="5000"
-              required
-            />
-            <div class="form-text mt-2" id="depositRuleText">
-              Rule: Contributions must be between UGX 2,000 and UGX 25,000 every
-              Friday.
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">
-            Cancel
-          </button>
-          <button
-            type="submit"
-            class="btn btn-success fw-bold px-4"
-            id="submitDepositBtn"
-          >
-            Confirm Deposit
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<!-- Modal 2: Popup View Savings Breakdown -->
-<div class="modal fade" id="viewSavingsModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-primary text-white py-3">
-        <h5 class="modal-title fw-bold">
-          <i class="bi bi-piggy-bank me-2"></i>My Savings Transaction History
-        </h5>
-        <button
-          type="button"
-          class="btn-close btn-close-white"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
-      </div>
-      <div class="modal-body p-0">
-        {% if savings %}
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-              <tr>
-                <th class="ps-4">#</th>
-                <th>Date</th>
-                <th>Deposit Type</th>
-                <th class="text-end pe-4">Amount (UGX)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for s in savings %}
-              <tr>
-                <td class="ps-4 text-muted small">{{ loop.index }}</td>
-                <td>
-                  {{ s.date_recorded.strftime('%d %b %Y, %H:%M') if
-                  s.date_recorded else 'N/A' }}
-                </td>
-                <td>
-                  <span class="badge bg-light text-dark border"
-                    >{{ s.deposit_type }}</span
-                  >
-                </td>
-                <td class="text-end pe-4 fw-semibold text-success">
-                  +{{ "{:,.2f}".format(s.amount) }}
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-            <tfoot class="table-light border-top border-2">
-              <tr>
-                <td
-                  colspan="3"
-                  class="ps-4 fw-bold text-uppercase text-secondary"
-                >
-                  Total Accumulated Savings
-                </td>
-                <td class="text-end pe-4 fw-bold fs-5 text-primary">
-                  UGX {{ "{:,.2f}".format(current_user_savings|default(0.0)) }}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-        {% else %}
-        <div class="p-5 text-center text-muted">
-          <i
-            class="bi bi-info-circle display-6 d-block mb-2 text-secondary"
-          ></i>
-          No savings records found yet.
-        </div>
-        {% endif %}
-      </div>
-      <div class="modal-footer bg-light">
-        <button
-          type="button"
-          class="btn btn-secondary px-4"
-          data-bs-dismiss="modal"
-        >
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal 3: Loan Application Modal -->
-<div class="modal fade" id="applyLoanModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-primary text-white py-3">
-        <h5 class="modal-title fw-bold">
-          <i class="bi bi-cash-stack me-2"></i>Apply for SACCO Credit
-        </h5>
-        <button
-          type="button"
-          class="btn-close btn-close-white"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
-      </div>
-      <form method="POST" action="{{ url_for('member.apply_loan') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        <div class="modal-body p-4">
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Loan Type</label>
-              <select
-                name="loan_type"
-                id="loanTypeSelect"
-                class="form-select"
-                required
-              >
-                <option value="general" selected>
-                  General Loan (10% Interest)
-                </option>
-                <option value="emergency">Emergency Loan (7% Interest)</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Loan Amount (UGX)</label>
-              <input
-                type="number"
-                name="amount_requested"
-                class="form-control"
-                placeholder="e.g. 500000"
-                min="50000"
-                step="5000"
-                required
-              />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Loan Period (Tenure)</label>
-              <select
-                name="tenure_months"
-                id="tenureSelect"
-                class="form-select"
-                required
-              >
-                <option value="1">1 Month</option>
-                <option value="2">2 Months</option>
-                <option value="3" selected>3 Months</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Interest Rate</label>
-              <input
-                type="text"
-                id="interestRateInput"
-                name="interest_rate"
-                class="form-control bg-light fw-bold"
-                value="10%"
-                readonly
-              />
-            </div>
-          </div>
-          <div class="row g-3">
-            <div class="col-md-4">
-              <label class="form-label small fw-semibold">Guarantor Name</label>
-              <input
-                type="text"
-                name="guarantor_name"
-                class="form-control"
-                placeholder="Full Legal Name"
-                required
-              />
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small fw-semibold"
-                >Guarantor Email</label
-              >
-              <input
-                type="email"
-                name="guarantor_email"
-                class="form-control"
-                placeholder="guarantor@example.com"
-                required
-              />
-            </div>
-            <div class="col-md-4">
-              <label class="form-label small fw-semibold"
-                >Guarantor Phone</label
-              >
-              <input
-                type="tel"
-                name="guarantor_phone"
-                class="form-control"
-                placeholder="Phone Number"
-                required
-              />
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer bg-light">
-          <button
-            type="button"
-            class="btn btn-light border"
-            data-bs-dismiss="modal"
-          >
-            Cancel
-          </button>
-          <button type="submit" class="btn btn-primary fw-bold px-4">
-            Submit Application
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<!-- Modal 4: Loan Repayment Modal -->
-<div class="modal fade" id="repayLoanModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-warning text-dark">
-        <h5 class="modal-title fw-bold">
-          <i class="bi bi-arrow-return-left me-2"></i>Repay Active Loan
-        </h5>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-        ></button>
-      </div>
-      <form method="POST" action="{{ url_for('member.repay_loan') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        <div class="modal-body p-4">
-          <div class="mb-3">
-            <label class="form-label fw-semibold">Select Active Loan</label>
-            <select name="loan_id" class="form-select form-select-lg" required>
-              {% for l in loans|default([]) %} {% if l.status in ['Approved',
-              'Active'] %}
-              <option value="{{ l.id }}">
-                Loan #{{ l.id }} - UGX {{ "{:,.2f}".format(l.amount_requested)
-                }}
-              </option>
-              {% endif %} {% else %}
-              <option value="" disabled selected>
-                No active approved loans found
-              </option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="mb-3">
-            <label class="form-label fw-semibold">Repayment Amount (UGX)</label>
-            <input
-              type="number"
-              name="repayment_amount"
-              class="form-control form-control-lg"
-              placeholder="e.g. 50000"
-              min="1000"
-              step="500"
-              required
-            />
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">
-            Cancel
-          </button>
-          <button type="submit" class="btn btn-warning fw-bold px-4">
-            Submit Repayment
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<!-- Modal 5: Unified Transaction History -->
-<div
-  class="modal fade"
-  id="transactionHistoryModal"
-  tabindex="-1"
-  aria-hidden="true"
->
-  <div class="modal-dialog modal-dialog-centered modal-xl">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-dark text-white py-3">
-        <h5 class="modal-title fw-bold">
-          <i class="bi bi-clock-history me-2"></i>Unified Transaction History
-          (Savings &amp; Loans)
-        </h5>
-        <button
-          type="button"
-          class="btn-close btn-close-white"
-          data-bs-dismiss="modal"
-        ></button>
-      </div>
-      <div class="modal-body p-4">
-        <p class="text-muted small">
-          Summary of all personal savings contributions and loan
-          disbursements/repayments logged in the system.
-        </p>
-
-        <ul class="nav nav-tabs mb-3" id="historyTab" role="tablist">
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link active fw-semibold"
-              id="sav-hist-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#savHist"
-              type="button"
-              role="tab"
-            >
-              Savings Logs
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button
-              class="nav-link fw-semibold"
-              id="loan-hist-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#loanHist"
-              type="button"
-              role="tab"
-            >
-              Loan Requests &amp; Repayments
-            </button>
-          </li>
-        </ul>
-
-        <div class="tab-content" id="historyTabContent">
-          <!-- Savings Tab -->
-          <div class="tab-pane fade show active" id="savHist" role="tabpanel">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle">
-                <thead class="table-light">
-                  <tr>
-                    <th>Date</th>
-                    <th>Type</th>
-                    <th class="text-end">Amount (UGX)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for s in savings|default([]) %}
-                  <tr>
-                    <td>
-                      {{ s.date_recorded.strftime('%Y-%m-%d %H:%M') if
-                      s.date_recorded else 'N/A' }}
-                    </td>
-                    <td>
-                      <span class="badge bg-success bg-opacity-10 text-success"
-                        >{{ s.deposit_type }}</span
-                      >
-                    </td>
-                    <td class="text-end fw-bold text-success">
-                      +{{ "{:,.2f}".format(s.amount) }}
-                    </td>
-                  </tr>
-                  {% else %}
-                  <tr>
-                    <td colspan="3" class="text-center text-muted py-3">
-                      No savings history found.
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Loans Tab -->
-          <div class="tab-pane fade" id="loanHist" role="tabpanel">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle">
-                <thead class="table-light">
-                  <tr>
-                    <th>Date Applied</th>
-                    <th>Category</th>
-                    <th>Principal</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for l in loans|default([]) %}
-                  <tr>
-                    <td>
-                      {% if l.date_applied %} {{
-                      l.date_applied.strftime('%Y-%m-%d') }} {% elif
-                      l.created_at %} {{ l.created_at.strftime('%Y-%m-%d') }} {%
-                      else %} N/A {% endif %}
-                    </td>
-                    <td>{{ l.loan_type }}</td>
-                    <td class="fw-bold">
-                      UGX {{ "{:,.2f}".format(l.amount_requested) }}
-                    </td>
-                    <td>
-                      <span class="badge bg-primary bg-opacity-10 text-primary"
-                        >{{ l.status }}</span
-                      >
-                    </td>
-                  </tr>
-                  {% else %}
-                  <tr>
-                    <td colspan="4" class="text-center text-muted py-3">
-                      No loan history found.
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer bg-light">
-        <button
-          type="button"
-          class="btn btn-secondary px-4"
-          data-bs-dismiss="modal"
-        >
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Modal 6: Dedicated Roles Assignment Modal -->
-<div class="modal fade" id="manageRolesModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-dark text-white py-3">
-        <h5 class="modal-title fw-bold">
-          <i class="bi bi-shield-person me-2"></i>Member Role Assignments
-        </h5>
-        <button
-          type="button"
-          class="btn-close btn-close-white"
-          data-bs-dismiss="modal"
-        ></button>
-      </div>
-      <div class="modal-body p-4">
-        <p class="text-muted small mb-3">
-          Promote or demote members to administrative responsibilities across
-          the SACCO portal.
-        </p>
-        <div class="table-responsive">
-          <table class="table table-sm table-hover align-middle mb-0">
-            <thead class="table-light">
-              <tr>
-                <th>Member</th>
-                <th>Current Role</th>
-                <th class="text-end">Assign Role</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% if all_members %} {% for m in all_members %}
-              <tr>
-                <td class="fw-bold">
-                  {{ m.fname }} {{ m.lname }}
-                  <small class="text-muted d-block">@{{ m.username }}</small>
-                </td>
-                <td>
-                  <span class="badge bg-secondary text-white"
-                    >{{ m.role|upper }}</span
-                  >
-                </td>
-                <td class="text-end">
-                  {% if m.id != current_user.id %}
-                  <form
-                    method="POST"
-                    action="{{ url_for('chair.update_member_role') }}"
-                    class="d-inline-flex gap-2 align-items-center"
-                  >
-                    <input
-                      type="hidden"
-                      name="csrf_token"
-                      value="{{ csrf_token() }}"
-                    />
-                    <input type="hidden" name="user_id" value="{{ m.id }}" />
-                    <select name="new_role" class="form-select form-select-sm">
-                      <option
-                        value="member"
-                        {%
-                        if
-                        m.role=="member"
-                        %}selected{%
-                        endif
-                        %}
-                      >
-                        Member
-                      </option>
-                      <option
-                        value="secretary"
-                        {%
-                        if
-                        m.role=="secretary"
-                        %}selected{%
-                        endif
-                        %}
-                      >
-                        Secretary
-                      </option>
-                      <option
-                        value="treasurer"
-                        {%
-                        if
-                        m.role=="treasurer"
-                        %}selected{%
-                        endif
-                        %}
-                      >
-                        Treasurer
-                      </option>
-                      <option
-                        value="finance"
-                        {%
-                        if
-                        m.role=="finance"
-                        %}selected{%
-                        endif
-                        %}
-                      >
-                        Finance
-                      </option>
-                      <option
-                        value="chair"
-                        {%
-                        if
-                        m.role=="chair"
-                        %}selected{%
-                        endif
-                        %}
-                      >
-                        Chair
-                      </option>
-                    </select>
-                    <button type="submit" class="btn btn-sm btn-primary">
-                      Save
-                    </button>
-                  </form>
-                  {% else %}
-                  <span class="text-muted small fst-italic">Self (Chair)</span>
-                  {% endif %}
-                </td>
-              </tr>
-              {% endfor %} {% else %}
-              <tr>
-                <td colspan="3" class="text-center text-danger py-3 fw-bold">
-                  DEBUG: all_members variable is empty or not passed from route!
-                </td>
-              </tr>
-              {% endif %}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="modal-footer bg-light">
-        <button
-          type="button"
-          class="btn btn-secondary px-4"
-          data-bs-dismiss="modal"
-        >
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
 {% endblock %} {% block extra_scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
 <script>
-  // Animate on Scroll (AOS) initialization + tab/modal refresh
   (function () {
     if (typeof AOS !== "undefined") {
       AOS.init({
@@ -1831,22 +980,19 @@ defined and current_user.avatar else none) %}
         once: false,
         offset: 40,
       });
-
       document.querySelectorAll('[data-bs-toggle="tab"]').forEach((tabEl) => {
-        tabEl.addEventListener("shown.bs.tab", function () {
-          setTimeout(() => AOS.refreshHard(), 20);
-        });
+        tabEl.addEventListener("shown.bs.tab", () =>
+          setTimeout(() => AOS.refreshHard(), 20),
+        );
       });
-
       document.querySelectorAll(".modal").forEach((modalEl) => {
-        modalEl.addEventListener("shown.bs.modal", function () {
-          setTimeout(() => AOS.refreshHard(), 20);
-        });
+        modalEl.addEventListener("shown.bs.modal", () =>
+          setTimeout(() => AOS.refreshHard(), 20),
+        );
       });
     }
   })();
 
-  // Theme Selection (Light default on Chair Portal + Dark Theme toggle)
   (function () {
     const THEME_STORAGE_KEY = "aksa_chair_theme";
     const selectDarkBtn = document.getElementById("selectDarkThemeBtn");
@@ -1858,17 +1004,11 @@ defined and current_user.avatar else none) %}
       try {
         localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
       } catch (e) {}
-
       document.querySelectorAll(".js-theme-icon").forEach((icon) => {
         icon.className = isDark
           ? "bi bi-sun-fill js-theme-icon me-1"
           : "bi bi-moon-stars-fill js-theme-icon me-1";
       });
-
-      document.querySelectorAll(".js-theme-label").forEach((label) => {
-        label.textContent = isDark ? "Light Mode" : "Dark Mode";
-      });
-
       if (selectDarkBtn && selectLightBtn) {
         selectLightBtn.className = isDark
           ? "btn btn-outline-secondary w-50 py-2 fw-semibold rounded-3"
@@ -1886,23 +1026,20 @@ defined and current_user.avatar else none) %}
     applyChairTheme(savedTheme);
 
     document.querySelectorAll(".js-theme-toggle").forEach((btn) => {
-      btn.addEventListener("click", function () {
-        const nextTheme = document.body.classList.contains("aksa-dark-theme")
-          ? "light"
-          : "dark";
-        applyChairTheme(nextTheme);
+      btn.addEventListener("click", () => {
+        applyChairTheme(
+          document.body.classList.contains("aksa-dark-theme")
+            ? "light"
+            : "dark",
+        );
       });
     });
-
-    if (selectLightBtn) {
+    if (selectLightBtn)
       selectLightBtn.addEventListener("click", () => applyChairTheme("light"));
-    }
-    if (selectDarkBtn) {
+    if (selectDarkBtn)
       selectDarkBtn.addEventListener("click", () => applyChairTheme("dark"));
-    }
   })();
 
-  // Savings Summary Eye Toggle
   (function () {
     const toggleBtn = document.getElementById("chairToggleSavingsEye");
     const savingsEl = document.getElementById("chairSavingsSummaryAmount");
@@ -1913,275 +1050,51 @@ defined and current_user.avatar else none) %}
     let hidden = false;
     toggleBtn.addEventListener("click", function () {
       hidden = !hidden;
-      const rawSavings = savingsEl.getAttribute("data-raw-savings") || "";
-      const rawDividend = dividendEl
-        ? dividendEl.getAttribute("data-raw-dividend") || ""
-        : "";
-
-      savingsEl.textContent = hidden ? "UGX ••••••••" : rawSavings;
+      savingsEl.textContent = hidden
+        ? "UGX ••••••••"
+        : savingsEl.getAttribute("data-raw-savings") || "";
       if (dividendEl) {
-        dividendEl.textContent = hidden ? "UGX ••••••••" : rawDividend;
+        dividendEl.textContent = hidden
+          ? "UGX ••••••••"
+          : dividendEl.getAttribute("data-raw-dividend") || "";
       }
-      if (eyeIcon) {
+      if (eyeIcon)
         eyeIcon.className = hidden ? "bi bi-eye fs-5" : "bi bi-eye-slash fs-5";
-      }
     });
   })();
 
-  // Floating Pill Dock Active State & Home Scroll
   const dockButtons = document.querySelectorAll(
     "#chairFloatingNav .floating-pill-btn",
   );
   const homeDockBtn = document.querySelector(
     '#chairFloatingNav [data-dock-action="home"]',
   );
-
   function setActiveDockBtn(targetBtn) {
     dockButtons.forEach((b) => b.classList.remove("active"));
     if (targetBtn) targetBtn.classList.add("active");
   }
-
   dockButtons.forEach((btn) => {
     btn.addEventListener("click", function () {
       setActiveDockBtn(this);
-      if (this.getAttribute("data-dock-action") === "home") {
+      if (this.getAttribute("data-dock-action") === "home")
         window.scrollTo({ top: 0, behavior: "smooth" });
-      }
     });
   });
-
-  // Restore Home active pill whenever any modal closes
   document.querySelectorAll(".modal").forEach((modalEl) => {
-    modalEl.addEventListener("hidden.bs.modal", function () {
-      setActiveDockBtn(homeDockBtn);
-    });
+    modalEl.addEventListener("hidden.bs.modal", () =>
+      setActiveDockBtn(homeDockBtn),
+    );
   });
 
-  // Filter members table in Role Management
   function filterRoleMembers() {
     const searchVal = document
       .getElementById("roleSearchInput")
       .value.toLowerCase();
-    const rows = document.querySelectorAll("#roleMembersTable tbody tr");
-
-    rows.forEach((row) => {
-      const text = row.innerText.toLowerCase();
-      row.style.display = text.includes(searchVal) ? "" : "none";
+    document.querySelectorAll("#roleMembersTable tbody tr").forEach((row) => {
+      row.style.display = row.innerText.toLowerCase().includes(searchVal)
+        ? ""
+        : "none";
     });
   }
-
-  // Toggle Savings Period View (Friday Calendar vs Custom Months)
-  const savingPeriodSelect = document.getElementById("savingPeriod");
-  const fridayContainer = document.getElementById("fridayCalendarContainer");
-  const customContainer = document.getElementById("customMonthsContainer");
-  const selectedFridayDate = document.getElementById("selectedFridayDate");
-  const monthCheckboxes = document.querySelectorAll(".custom-month-checkbox");
-  const depositAmountInput = document.getElementById("depositAmount");
-  const depositRuleText = document.getElementById("depositRuleText");
-
-  savingPeriodSelect.addEventListener("change", function () {
-    const period = this.value;
-
-    if (period === "friday") {
-      fridayContainer.classList.remove("d-none");
-      customContainer.classList.add("d-none");
-      selectedFridayDate.required = true;
-      monthCheckboxes.forEach((cb) => (cb.required = false));
-
-      depositAmountInput.min = 2000;
-      depositAmountInput.max = 25000;
-      depositRuleText.innerText =
-        "Rule: Contributions must be between UGX 2,000 and UGX 25,000 every Friday.";
-    } else {
-      fridayContainer.classList.add("d-none");
-      customContainer.classList.remove("d-none");
-      selectedFridayDate.required = false;
-
-      updateCustomLimits();
-    }
-  });
-
-  const monthWeeksMap = {
-    Jan: 5,
-    Feb: 4,
-    Mar: 4,
-    Apr: 5,
-    May: 5,
-    Jun: 4,
-    Jul: 5,
-    Aug: 4,
-    Sep: 4,
-    Oct: 5,
-    Nov: 4,
-    Dec: 4,
-  };
-
-  function updateCustomLimits() {
-    const checkedBoxes = document.querySelectorAll(
-      ".custom-month-checkbox:checked",
-    );
-
-    if (checkedBoxes.length === 0) {
-      depositAmountInput.min = 2000;
-      depositAmountInput.max = 25000;
-      depositAmountInput.value = 5000;
-      depositRuleText.innerText =
-        "Rule: Please select at least one month to calculate custom batch limits.";
-      return;
-    }
-
-    let totalWeeks = 0;
-    checkedBoxes.forEach((cb) => {
-      const monthName = cb.value;
-      totalWeeks += monthWeeksMap[monthName] || 4;
-    });
-
-    const minAmount = totalWeeks * 2000;
-    const maxAmount = totalWeeks * 25000;
-
-    depositAmountInput.min = minAmount;
-    depositAmountInput.max = maxAmount;
-    depositAmountInput.value = minAmount;
-
-    depositRuleText.innerText = `Rule: For ${
-      checkedBoxes.length
-    } selected month(s) totaling ${totalWeeks} weeks, amount must be between UGX ${minAmount.toLocaleString()} (${totalWeeks} × 2,000) and UGX ${maxAmount.toLocaleString()} (${totalWeeks} × 25,000).`;
-  }
-
-  monthCheckboxes.forEach((cb) => {
-    cb.addEventListener("change", updateCustomLimits);
-  });
-
-  // Interactive Friday Calendar Logic
-  let currentCalendarDate = new Date();
-  let selectedDateString = null;
-
-  function renderCalendar(date) {
-    const year = date.getFullYear();
-    const month = date.getMonth();
-
-    const monthNames = [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
-    ];
-    document.getElementById("calendarMonthYear").innerText =
-      `${monthNames[month]} ${year}`;
-
-    const firstDayIndex = new Date(year, month, 1).getDay();
-    const totalDays = new Date(year, month + 1, 0).getDate();
-
-    const gridBody = document.getElementById("calendarGridBody");
-    gridBody.innerHTML = "";
-
-    let row = document.createElement("tr");
-    let dayCount = 0;
-
-    for (let i = 0; i < firstDayIndex; i++) {
-      let cell = document.createElement("td");
-      row.appendChild(cell);
-      dayCount++;
-    }
-
-    for (let day = 1; day <= totalDays; day++) {
-      if (dayCount % 7 === 0 && dayCount !== 0) {
-        gridBody.appendChild(row);
-        row = document.createElement("tr");
-      }
-
-      let cell = document.createElement("td");
-      let btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn btn-sm w-100 rounded-0";
-      btn.innerText = day;
-
-      const currentCellDate = new Date(year, month, day);
-      const isFriday = currentCellDate.getDay() === 5;
-      const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(
-        day,
-      ).padStart(2, "0")}`;
-
-      if (isFriday) {
-        btn.classList.add("btn-outline-success", "fw-bold");
-        btn.onclick = function () {
-          document
-            .querySelectorAll("#calendarGridBody button")
-            .forEach((b) => b.classList.remove("btn-success", "text-white"));
-          btn.classList.remove("btn-outline-success");
-          btn.classList.add("btn-success", "text-white");
-
-          selectedDateString = dateStr;
-          document.getElementById("selectedFridayDate").value = dateStr;
-          document.getElementById("selectedFridayDisplay").innerText =
-            currentCellDate.toLocaleDateString("en-GB", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            });
-          document.getElementById("fridayError").classList.add("d-none");
-        };
-
-        if (selectedDateString === dateStr) {
-          btn.classList.remove("btn-outline-success");
-          btn.classList.add("btn-success", "text-white");
-        }
-      } else {
-        btn.classList.add("btn-light", "text-muted");
-        btn.disabled = true;
-        btn.style.opacity = "0.4";
-      }
-
-      cell.appendChild(btn);
-      row.appendChild(cell);
-      dayCount++;
-    }
-
-    gridBody.appendChild(row);
-  }
-
-  document.getElementById("prevMonthBtn").addEventListener("click", () => {
-    currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
-    renderCalendar(currentCalendarDate);
-  });
-
-  document.getElementById("nextMonthBtn").addEventListener("click", () => {
-    currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
-    renderCalendar(currentCalendarDate);
-  });
-
-  renderCalendar(currentCalendarDate);
-
-  // Form submission validation
-  document
-    .getElementById("saveFridayForm")
-    .addEventListener("submit", function (e) {
-      const period = document.getElementById("savingPeriod").value;
-      if (period === "friday") {
-        const fridayInput = document.getElementById("selectedFridayDate").value;
-        if (!fridayInput) {
-          e.preventDefault();
-          document.getElementById("fridayError").classList.remove("d-none");
-        }
-      } else if (period === "custom") {
-        const checkedMonths = document.querySelectorAll(
-          ".custom-month-checkbox:checked",
-        );
-        if (checkedMonths.length === 0) {
-          e.preventDefault();
-          document.getElementById("monthError").classList.remove("d-none");
-        } else {
-          document.getElementById("monthError").classList.add("d-none");
-        }
-      }
-    });
 </script>
 {% endblock %}
