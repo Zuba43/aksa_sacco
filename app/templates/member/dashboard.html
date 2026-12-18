@@ -1,5 +1,7 @@
-{% extends "base.html" %} {% block title %}Member Dashboard - AKSA SACCO{%
-endblock %} {% block extra_head %}
+{% extends "base.html" %}
+{% block title %}Member Dashboard - AKSA SACCO{% endblock %}
+
+{% block extra_head %}
 <style>
   :root {
     --aksa-bg-dark: #090a0f;
@@ -85,7 +87,6 @@ endblock %} {% block extra_head %}
     color: #64748b !important;
   }
 
-  /* Inner notification & meeting-minutes cards in Light Mode */
   body.aksa-light-theme #notif-section .rounded-4,
   body.aksa-light-theme #minutes-section .rounded-4 {
     background: #f8fafc !important;
@@ -431,23 +432,25 @@ endblock %} {% block extra_head %}
     display: inline;
   }
 </style>
-{% endblock %} {% block content %}
+{% endblock %}
+
+{% block content %}
 <div class="container-fluid px-0 px-md-3">
   <div class="row justify-content-center g-0">
     <!-- Full-Width Main Content Body -->
     <main class="col-12 col-xl-9 px-0 px-md-2 pt-0 pt-md-3">
       <!-- Flash Messages Container -->
-      {% with messages = get_flashed_messages(with_categories=true) %} {% if
-      messages %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
       <div class="px-3 px-md-0 pt-3 pt-md-0 mb-3">
         {% for category, message in messages %}
         <div
-          class="alert alert-{{ 'danger' if category == 'error' or category == 'danger' else 'success' if category == 'success' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show shadow-sm rounded-3"
+          class="alert alert-{{ 'danger' if category in ('error', 'danger') else 'success' if category == 'success' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show shadow-sm rounded-3"
           role="alert"
         >
           <div class="d-flex align-items-center">
             <i
-              class="bi {{ 'bi-check-circle-fill text-success' if category == 'success' else 'bi-exclamation-triangle-fill text-danger' if category == 'error' or category == 'danger' else 'bi-info-circle-fill text-info' }} fs-5 me-2"
+              class="bi {{ 'bi-check-circle-fill text-success' if category == 'success' else 'bi-exclamation-triangle-fill text-danger' if category in ('error', 'danger') else 'bi-info-circle-fill text-info' }} fs-5 me-2"
             ></i>
             <div>{{ message }}</div>
           </div>
@@ -460,7 +463,8 @@ endblock %} {% block extra_head %}
         </div>
         {% endfor %}
       </div>
-      {% endif %} {% endwith %}
+      {% endif %}
+      {% endwith %}
 
       <!-- ========================================================= -->
       <!-- TAB 1: HOME (Overview, Balance, Quick Actions & Feed)     -->
@@ -512,8 +516,7 @@ endblock %} {% block extra_head %}
                 class="btn btn-sm btn-warning rounded-pill fw-semibold px-3 d-none d-sm-inline-flex align-items-center gap-1"
                 title="Switch to {{ current_user.role|capitalize }} Desk"
               >
-                <i class="bi bi-shield-lock"></i> {{
-                current_user.role|capitalize }}
+                <i class="bi bi-shield-lock"></i> {{ current_user.role|capitalize }}
               </a>
               {% endif %}
               <button
@@ -578,10 +581,9 @@ endblock %} {% block extra_head %}
               id="projected-profits"
             >
               Est. Dividend & Projected Profits (5%):
-              <strong class="text-white"
-                >UGX {{ "{:,.2f}".format(projected_profit | default(0))
-                }}</strong
-              >
+              <strong class="text-white">
+                UGX {{ "{:,.2f}".format(projected_profit | default(0)) }}
+              </strong>
             </div>
           </div>
 
@@ -674,9 +676,8 @@ endblock %} {% block extra_head %}
 
             {% if recent_transactions %}
             <div>
-              {% for t in recent_transactions %} {% set is_positive =
-              t.is_credit or 'saving' in t.type|lower or 'membership' in
-              t.type|lower %}
+              {% for t in recent_transactions %}
+              {% set is_positive = t.is_credit %}
               <div class="tx-row">
                 <div class="d-flex align-items-center gap-3">
                   <div
@@ -692,16 +693,14 @@ endblock %} {% block extra_head %}
                       {{ t.badge if t.badge else 'SACCO Ledger' }}
                     </div>
                     <div class="text-secondary" style="font-size: 0.72rem">
-                      {{ t.date.strftime('%d %b %Y, %H:%M') if t.date else 'N/A'
-                      }}
+                      {{ t.date.strftime('%d %b %Y, %H:%M') if t.date else 'N/A' }}
                     </div>
                   </div>
                 </div>
                 <div
                   class="text-end fw-bold small {{ 'text-success' if is_positive else 'text-danger' }}"
                 >
-                  {{ '+' if is_positive else '-' }}UGX {{
-                  "{:,.2f}".format(t.amount | default(0)) }}
+                  {{ '+' if is_positive else '-' }}UGX {{ "{:,.2f}".format(t.amount | default(0)) }}
                 </div>
               </div>
               {% endfor %}
@@ -727,9 +726,9 @@ endblock %} {% block extra_head %}
             <h4 class="fw-bold text-white mb-0">Savings & Deposits</h4>
             <small class="text-secondary">
               Total Accumulated:
-              <strong class="text-white"
-                >UGX {{ "{:,.2f}".format(total_savings | default(0)) }}</strong
-              >
+              <strong class="text-white">
+                UGX {{ "{:,.2f}".format(total_savings | default(0)) }}
+              </strong>
             </small>
           </div>
           <button
@@ -873,8 +872,7 @@ endblock %} {% block extra_head %}
                   data-tx-date="{{ s.date_recorded.strftime('%Y-%m-%d') if s.date_recorded else '' }}"
                 >
                   <td>
-                    {{ s.date_recorded.strftime('%d %b %Y') if s.date_recorded
-                    else '-' }}
+                    {{ s.date_recorded.strftime('%d %b %Y') if s.date_recorded else '-' }}
                   </td>
                   <td>
                     <span
@@ -1005,6 +1003,7 @@ endblock %} {% block extra_head %}
                     <th class="ps-4">Date</th>
                     <th>Type</th>
                     <th>Principal</th>
+                    <th>Repaid</th>
                     <th>Total Due</th>
                     <th>Balance</th>
                     <th class="pe-4">Status</th>
@@ -1014,38 +1013,40 @@ endblock %} {% block extra_head %}
                   {% for l in loans %}
                   <tr>
                     <td class="ps-4">
-                      {{ l.date_applied.strftime('%d %b %Y') if l.date_applied
-                      else '-' }}
+                      {{ l.date_applied.strftime('%d %b %Y') if l.date_applied else '-' }}
                     </td>
                     <td>
-                      <span class="badge bg-secondary text-uppercase"
-                        >{{ l.loan_type | default('N/A') }}</span
-                      >
+                      <span class="badge bg-secondary text-uppercase">
+                        {{ l.loan_type | default('N/A') }}
+                      </span>
                     </td>
                     <td class="fw-semibold">
-                      UGX {{ "{:,.0f}".format(l.amount_requested | default(0))
-                      }}
+                      UGX {{ "{:,.0f}".format(l.amount_requested | default(0)) }}
+                    </td>
+                    <td class="text-success fw-semibold">
+                      UGX {{ "{:,.0f}".format(l.total_repaid | default(0)) }}
                     </td>
                     <td>
                       UGX {{ "{:,.0f}".format(l.total_due | default(0)) }}
                     </td>
                     <td class="fw-bold text-white">
-                      UGX {{ "{:,.0f}".format(l.balance_remaining | default(0))
-                      }}
+                      UGX {{ "{:,.0f}".format(l.balance_remaining | default(0)) }}
                     </td>
                     <td class="pe-4">
                       {% if l.status == 'Approved' %}
                       <span class="badge bg-success">Approved</span>
+                      {% elif l.status == 'Active' %}
+                      <span class="badge bg-info text-dark">Active</span>
                       {% elif l.status == 'Pending' %}
                       <span class="badge bg-warning text-dark">Pending</span>
-                      {% elif l.status == 'Paid' %}
+                      {% elif l.status == 'Fully Paid' %}
                       <span class="badge bg-primary">Fully Paid</span>
-                      {% elif l.status == 'Defaulter' %}
-                      <span class="badge bg-danger">Defaulter</span>
+                      {% elif l.status == 'Defaulted' %}
+                      <span class="badge bg-danger">Defaulted</span>
                       {% else %}
-                      <span class="badge bg-secondary"
-                        >{{ l.status | default('Unknown') }}</span
-                      >
+                      <span class="badge bg-secondary">
+                        {{ l.status | default('Unknown') }}
+                      </span>
                       {% endif %}
                     </td>
                   </tr>
@@ -1086,9 +1087,9 @@ endblock %} {% block extra_head %}
               <i class="bi bi-bell-fill text-warning me-2"></i>Reminders &
               Events
             </h5>
-            <span class="badge bg-warning text-dark"
-              >{{ notifications|length }} Messages</span
-            >
+            <span class="badge bg-warning text-dark">
+              {{ notifications|length }} Messages
+            </span>
           </div>
           <div class="card-body p-3">
             {% if notifications %}
@@ -1109,7 +1110,7 @@ endblock %} {% block extra_head %}
                       <i class="bi bi-calendar-event me-1"></i>Reminder / Event
                     </span>
                     <small class="text-secondary" style="font-size: 0.75rem">
-                      {{ n.created_at.strftime('%d %b %Y, %H:%M') }}
+                      {{ n.created_at.strftime('%d %b %Y, %H:%M') if n.created_at else '' }}
                     </small>
                   </div>
                   <h6 class="fw-bold text-white mb-1">{{ n.title }}</h6>
@@ -1135,10 +1136,9 @@ endblock %} {% block extra_head %}
               <i class="bi bi-file-earmark-text-fill text-info me-2"></i>Meeting
               Minutes
             </h5>
-            <span class="badge bg-info text-dark"
-              >{{ recent_minutes|length if recent_minutes else 0 }}
-              Published</span
-            >
+            <span class="badge bg-info text-dark">
+              {{ recent_minutes|length if recent_minutes else 0 }} Published
+            </span>
           </div>
           <div class="card-body p-3">
             {% if recent_minutes %}
@@ -1237,7 +1237,7 @@ endblock %} {% block extra_head %}
   </button>
 </nav>
 
-<!-- Modal: Flexible Savings Modal (ID FIXED to #saveFridayModal) -->
+<!-- Modal: Flexible Savings Modal (#saveFridayModal) -->
 <div class="modal fade" id="saveFridayModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow text-dark">
@@ -1275,10 +1275,9 @@ endblock %} {% block extra_head %}
             </select>
           </div>
 
-          <!-- Friday Calendar Picker (Shown when 'friday' is selected) -->
+          <!-- Friday Calendar Picker -->
           <div class="mb-3" id="fridayCalendarContainer">
             <label class="form-label fw-semibold">Select Friday Date</label>
-
             <input
               type="hidden"
               name="friday_date"
@@ -1338,12 +1337,13 @@ endblock %} {% block extra_head %}
             </div>
           </div>
 
-          <!-- Custom Months Checkboxes (Hidden by default) -->
+          <!-- Custom Months Checkboxes -->
           <div class="mb-3 d-none" id="customMonthsContainer">
             <label class="form-label fw-semibold">Select Months</label>
             <div class="row g-2 border rounded p-2 bg-light mx-0">
               {% set months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul',
-              'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] %} {% for month in months %}
+              'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] %}
+              {% for month in months %}
               <div class="col-4">
                 <div class="form-check">
                   <input
@@ -1444,13 +1444,12 @@ endblock %} {% block extra_head %}
               <tr>
                 <td class="ps-4 text-muted small">{{ loop.index }}</td>
                 <td>
-                  {{ s.date_recorded.strftime('%d %b %Y, %H:%M') if
-                  s.date_recorded else '-' }}
+                  {{ s.date_recorded.strftime('%d %b %Y, %H:%M') if s.date_recorded else '-' }}
                 </td>
                 <td>
-                  <span class="badge bg-light text-dark border"
-                    >{{ s.deposit_type | default('Deposit') }}</span
-                  >
+                  <span class="badge bg-light text-dark border">
+                    {{ s.deposit_type | default('Deposit') }}
+                  </span>
                 </td>
                 <td class="text-end pe-4 fw-semibold text-success">
                   +{{ "{:,.2f}".format(s.amount | default(0)) }}
@@ -1521,43 +1520,80 @@ endblock %} {% block extra_head %}
         <div class="modal-body p-4">
           <div class="mb-3">
             <label class="form-label fw-semibold">Select Active Loan</label>
-            <select name="loan_id" class="form-select form-select-lg" required>
-              {% set active_loans_exist = namespace(value=false) %} {% for l in
-              loans %} {% set balance = l.balance_remaining %} {% if balance > 0
-              and l.status in ['Approved', 'Active', 'Defaulted'] %} {% set
-              active_loans_exist.value = true %} {% if l.amount_requested >=
-              1000000 %} {% set p_formatted =
-              "{:,.1f}m".format(l.amount_requested / 1000000) | replace('.0m',
-              'm') %} {% elif l.amount_requested >= 1000 %} {% set p_formatted =
-              "{:,.0f}k".format(l.amount_requested / 1000) %} {% else %} {% set
-              p_formatted = "{:,.0f}".format(l.amount_requested) %} {% endif %}
-              {% if balance >= 1000000 %} {% set b_formatted =
-              "{:,.1f}m".format(balance / 1000000) | replace('.0m', 'm') %} {%
-              elif balance >= 1000 %} {% set b_formatted =
-              "{:,.0f}k".format(balance / 1000) %} {% else %} {% set b_formatted
-              = "{:,.0f}".format(balance) %} {% endif %}
+            <select
+              name="loan_id"
+              id="repayLoanSelect"
+              class="form-select form-select-lg"
+              required
+            >
+              {% set active_loans_exist = namespace(value=false) %}
+              {% for l in loans %}
+              {% set balance = l.balance_remaining %}
+              {% if balance > 0 and l.status in ['Approved', 'Active', 'Defaulted'] %}
+              {% set active_loans_exist.value = true %}
+              {% if l.amount_requested >= 1000000 %}
+              {% set p_formatted = "{:,.1f}m".format(l.amount_requested / 1000000) | replace('.0m', 'm') %}
+              {% elif l.amount_requested >= 1000 %}
+              {% set p_formatted = "{:,.0f}k".format(l.amount_requested / 1000) %}
+              {% else %}
+              {% set p_formatted = "{:,.0f}".format(l.amount_requested) %}
+              {% endif %}
 
-              <option value="{{ l.id }}">
-                Loan: {{ p_formatted }}, Bal: {{ b_formatted }}
+              {% if balance >= 1000000 %}
+              {% set b_formatted = "{:,.1f}m".format(balance / 1000000) | replace('.0m', 'm') %}
+              {% elif balance >= 1000 %}
+              {% set b_formatted = "{:,.0f}k".format(balance / 1000) %}
+              {% else %}
+              {% set b_formatted = "{:,.0f}".format(balance) %}
+              {% endif %}
+
+              <option value="{{ l.id }}" data-balance="{{ balance }}">
+                Loan #{{ l.id }}: {{ p_formatted }}, Bal: {{ b_formatted }}
               </option>
-              {% endif %} {% endfor %} {% if not active_loans_exist.value %}
+              {% endif %}
+              {% endfor %}
+              {% if not active_loans_exist.value %}
               <option value="" disabled selected>
                 No active loans with remaining balances found
               </option>
               {% endif %}
             </select>
           </div>
+
           <div class="mb-3">
             <label class="form-label fw-semibold">Repayment Amount (UGX)</label>
             <input
               type="number"
               name="repayment_amount"
+              id="repaymentAmountInput"
               class="form-control form-control-lg"
               placeholder="e.g. 50000"
               min="500"
               step="1"
               required
             />
+          </div>
+
+          <div class="row g-2">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Payment Channel</label>
+              <select name="payment_method" class="form-select">
+                <option value="MTN MoMo" selected>MTN MoMo</option>
+                <option value="Airtel Money">Airtel Money</option>
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Transaction Ref (Optional)</label>
+              <input
+                type="text"
+                name="reference"
+                class="form-control"
+                placeholder="e.g. MoMo ID / Receipt"
+                maxlength="100"
+              />
+            </div>
           </div>
         </div>
         <div class="modal-footer">
@@ -1568,6 +1604,7 @@ endblock %} {% block extra_head %}
             type="submit"
             class="btn btn-warning fw-bold px-4"
             id="submitRepayBtn"
+            {{ 'disabled' if not active_loans_exist.value else '' }}
           >
             Submit Repayment
           </button>
@@ -1623,18 +1660,18 @@ endblock %} {% block extra_head %}
               </div>
               <div class="col-md-6">
                 <small class="text-muted d-block">Role</small>
-                <span class="badge bg-info text-dark text-uppercase"
-                  >{{ current_user.role }}</span
-                >
+                <span class="badge bg-info text-dark text-uppercase">
+                  {{ current_user.role }}
+                </span>
               </div>
               <div class="col-md-6">
                 <small class="text-muted d-block">Account Status</small>
                 {% if current_user.is_active_account %}
                 <span class="badge bg-success">Active</span>
                 {% else %}
-                <span class="badge bg-warning text-dark"
-                  >Pending Secretary Approval</span
-                >
+                <span class="badge bg-warning text-dark">
+                  Pending Secretary Approval
+                </span>
                 {% endif %}
               </div>
             </div>
@@ -1650,9 +1687,9 @@ endblock %} {% block extra_head %}
             <div class="row g-3">
               <div class="col-md-4">
                 <small class="text-muted d-block">Full Name</small>
-                <span class="fw-semibold"
-                  >{{ current_user.fname }} {{ current_user.lname }}</span
-                >
+                <span class="fw-semibold">
+                  {{ current_user.fname }} {{ current_user.lname }}
+                </span>
               </div>
               <div class="col-md-4">
                 <small class="text-muted d-block">Gender</small>
@@ -1664,9 +1701,7 @@ endblock %} {% block extra_head %}
               </div>
               <div class="col-md-6">
                 <small class="text-muted d-block">Home District</small>
-                <span class="fw-semibold"
-                  >{{ current_user.home_district }}</span
-                >
+                <span class="fw-semibold">{{ current_user.home_district }}</span>
               </div>
               <div class="col-md-6">
                 <small class="text-muted d-block">NIN</small>
@@ -1706,21 +1741,15 @@ endblock %} {% block extra_head %}
             <div class="row g-3 mb-3">
               <div class="col-md-4">
                 <small class="text-muted d-block">Name</small>
-                <span class="fw-semibold"
-                  >{{ current_user.emergency_name_1 }}</span
-                >
+                <span class="fw-semibold">{{ current_user.emergency_name_1 }}</span>
               </div>
               <div class="col-md-4">
                 <small class="text-muted d-block">Phone</small>
-                <span class="fw-semibold"
-                  >{{ current_user.emergency_phone_1 }}</span
-                >
+                <span class="fw-semibold">{{ current_user.emergency_phone_1 }}</span>
               </div>
               <div class="col-md-4">
                 <small class="text-muted d-block">Relation</small>
-                <span class="fw-semibold"
-                  >{{ current_user.emergency_relation_1 }}</span
-                >
+                <span class="fw-semibold">{{ current_user.emergency_relation_1 }}</span>
               </div>
             </div>
 
@@ -1730,21 +1759,15 @@ endblock %} {% block extra_head %}
             <div class="row g-3">
               <div class="col-md-4">
                 <small class="text-muted d-block">Name</small>
-                <span class="fw-semibold"
-                  >{{ current_user.emergency_name_2 }}</span
-                >
+                <span class="fw-semibold">{{ current_user.emergency_name_2 }}</span>
               </div>
               <div class="col-md-4">
                 <small class="text-muted d-block">Phone</small>
-                <span class="fw-semibold"
-                  >{{ current_user.emergency_phone_2 }}</span
-                >
+                <span class="fw-semibold">{{ current_user.emergency_phone_2 }}</span>
               </div>
               <div class="col-md-4">
                 <small class="text-muted d-block">Relation</small>
-                <span class="fw-semibold"
-                  >{{ current_user.emergency_relation_2 }}</span
-                >
+                <span class="fw-semibold">{{ current_user.emergency_relation_2 }}</span>
               </div>
             </div>
           </div>
@@ -1774,9 +1797,9 @@ endblock %} {% block extra_head %}
             <div class="row g-3 align-items-center">
               <div class="col-md-4">
                 <small class="text-muted d-block">Is Outsider?</small>
-                <span class="badge bg-secondary"
-                  >{{ 'Yes' if current_user.is_outsider else 'No' }}</span
-                >
+                <span class="badge bg-secondary">
+                  {{ 'Yes' if current_user.is_outsider else 'No' }}
+                </span>
               </div>
 
               <div class="col-md-4">
@@ -1916,7 +1939,9 @@ endblock %} {% block extra_head %}
     </div>
   </div>
 </div>
-{% endblock %} {% block extra_scripts %}
+{% endblock %}
+
+{% block extra_scripts %}
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     // ---------------------------------------------------------
@@ -2048,6 +2073,51 @@ endblock %} {% block extra_head %}
     }
 
     // ---------------------------------------------------------
+    // 0D. Light / Dark Theme Selector (Persisted in localStorage)
+    // ---------------------------------------------------------
+    const THEME_STORAGE_KEY = "aksa_member_theme";
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const themeToggleIcon = document.getElementById("themeToggleIcon");
+
+    function applyMemberTheme(theme) {
+      const isLight = theme === "light";
+      document.body.classList.toggle("aksa-light-theme", isLight);
+
+      if (themeToggleIcon) {
+        themeToggleIcon.className = isLight
+          ? "bi bi-moon-stars-fill"
+          : "bi bi-sun-fill";
+      }
+      if (themeToggleBtn) {
+        themeToggleBtn.setAttribute(
+          "title",
+          isLight ? "Switch to Dark Theme" : "Switch to Light Theme",
+        );
+      }
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isLight ? "light" : "dark");
+      } catch (err) {
+        // Ignore storage restrictions
+      }
+    }
+
+    let savedTheme = "dark";
+    try {
+      savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
+    } catch (err) {
+      savedTheme = "dark";
+    }
+    applyMemberTheme(savedTheme);
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener("click", function () {
+        const currentIsLight =
+          document.body.classList.contains("aksa-light-theme");
+        applyMemberTheme(currentIsLight ? "dark" : "light");
+      });
+    }
+
+    // ---------------------------------------------------------
     // 1. Dynamic Interest Rate calculation for Loan Application modal
     // ---------------------------------------------------------
     const loanTypeSelect = document.getElementById("loanTypeSelect");
@@ -2157,7 +2227,7 @@ endblock %} {% block extra_head %}
 
       let totalFridays = 0;
       let selectedCount = 0;
-      let breakdownParts = [];
+      const breakdownParts = [];
 
       customMonthCheckboxes.forEach((cb) => {
         if (cb.checked) {
@@ -2238,7 +2308,6 @@ endblock %} {% block extra_head %}
       });
     }
 
-    // Open Savings Modal directly into Friday or Custom mode from cards
     document.querySelectorAll(".js-open-savings-modal").forEach((trigger) => {
       trigger.addEventListener("click", function () {
         const mode = this.getAttribute("data-period") || "friday";
@@ -2348,18 +2417,12 @@ endblock %} {% block extra_head %}
       });
     }
 
-    renderCalendar(currentYear, currentMonth);
-
-    if (saveFridayModal) {
-      saveFridayModal.addEventListener("shown.bs.modal", function () {
-        renderCalendar(currentYear, currentMonth);
-      });
-    }
-
     // ---------------------------------------------------------
     // 3. Savings Deposit Form Anti-Double-Submission Protection
     // ---------------------------------------------------------
     const submitDepositBtn = document.getElementById("submitDepositBtn");
+    const processingModalEl = document.getElementById("processingModal");
+
     if (saveFridayForm) {
       saveFridayForm.addEventListener("submit", function (e) {
         if (savingPeriod && savingPeriod.value === "friday") {
@@ -2397,10 +2460,12 @@ endblock %} {% block extra_head %}
         document.getElementById("processingText").textContent =
           "Please wait while we record your deposit transaction...";
 
-        const processingModal = new bootstrap.Modal(
-          document.getElementById("processingModal"),
-        );
-        processingModal.show();
+        if (processingModalEl) {
+          const processingModal =
+            bootstrap.Modal.getInstance(processingModalEl) ||
+            new bootstrap.Modal(processingModalEl);
+          processingModal.show();
+        }
       });
     }
 
@@ -2409,9 +2474,21 @@ endblock %} {% block extra_head %}
     // ---------------------------------------------------------
     const repayLoanForm = document.getElementById("repayLoanForm");
     const submitRepayBtn = document.getElementById("submitRepayBtn");
+    const repayLoanSelect = document.getElementById("repayLoanSelect");
+    const repaymentAmountInput = document.getElementById("repaymentAmountInput");
 
     if (repayLoanForm) {
       repayLoanForm.addEventListener("submit", function (e) {
+        const selectedLoanId = repayLoanSelect ? repayLoanSelect.value : "";
+        const amountVal = repaymentAmountInput
+          ? Number(repaymentAmountInput.value)
+          : 0;
+
+        if (!selectedLoanId || Number.isNaN(amountVal) || amountVal < 500) {
+          e.preventDefault();
+          return;
+        }
+
         if (submitRepayBtn) {
           submitRepayBtn.disabled = true;
           submitRepayBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Processing...`;
@@ -2428,12 +2505,30 @@ endblock %} {% block extra_head %}
         document.getElementById("processingText").textContent =
           "Please wait while we post your loan installment...";
 
-        const processingModal = new bootstrap.Modal(
-          document.getElementById("processingModal"),
-        );
-        processingModal.show();
+        if (processingModalEl) {
+          const processingModal =
+            bootstrap.Modal.getInstance(processingModalEl) ||
+            new bootstrap.Modal(processingModalEl);
+          processingModal.show();
+        }
       });
     }
+
+    // Reset button states if page is restored from bfcache
+    window.addEventListener("pageshow", function () {
+      if (submitDepositBtn) {
+        submitDepositBtn.disabled = false;
+        submitDepositBtn.innerHTML = "Confirm Deposit";
+      }
+      if (submitRepayBtn && repayLoanSelect && repayLoanSelect.value) {
+        submitRepayBtn.disabled = false;
+        submitRepayBtn.innerHTML = "Submit Repayment";
+      }
+      if (processingModalEl) {
+        const inst = bootstrap.Modal.getInstance(processingModalEl);
+        if (inst) inst.hide();
+      }
+    });
 
     function autoSelectDefaultFriday() {
       const today = new Date();
@@ -2478,50 +2573,5 @@ endblock %} {% block extra_head %}
     autoSelectDefaultFriday();
     renderCalendar(currentYear, currentMonth);
   });
-  // ---------------------------------------------------------
-  // 0D. Light / Dark Theme Selector (Persisted in localStorage)
-  // ---------------------------------------------------------
-  const THEME_STORAGE_KEY = "aksa_member_theme";
-  const themeToggleBtn = document.getElementById("themeToggleBtn");
-  const themeToggleIcon = document.getElementById("themeToggleIcon");
-
-  function applyMemberTheme(theme) {
-    const isLight = theme === "light";
-    document.body.classList.toggle("aksa-light-theme", isLight);
-
-    if (themeToggleIcon) {
-      // Show moon icon when in light mode (click to go dark), sun icon when in dark mode (click to go light)
-      themeToggleIcon.className = isLight
-        ? "bi bi-moon-stars-fill"
-        : "bi bi-sun-fill";
-    }
-    if (themeToggleBtn) {
-      themeToggleBtn.setAttribute(
-        "title",
-        isLight ? "Switch to Dark Theme" : "Switch to Light Theme",
-      );
-    }
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, isLight ? "light" : "dark");
-    } catch (err) {
-      // Ignore storage restrictions
-    }
-  }
-
-  let savedTheme = "dark";
-  try {
-    savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
-  } catch (err) {
-    savedTheme = "dark";
-  }
-  applyMemberTheme(savedTheme);
-
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener("click", function () {
-      const currentIsLight =
-        document.body.classList.contains("aksa-light-theme");
-      applyMemberTheme(currentIsLight ? "dark" : "light");
-    });
-  }
 </script>
 {% endblock %}
