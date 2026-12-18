@@ -960,8 +960,8 @@ endblock %} {% block extra_head %}
                 </thead>
                 <tbody>
                   {% for loan in all_loans|default([]) %} {% set repaid_amt =
-                  loan.total_repaid if loan.total_repaid is defined else
-                  (loan.amount_repaid or 0.0) %}
+                  loan.total_repaid_calc if loan.total_repaid_calc is defined
+                  else loan.total_repaid %}
                   <tr>
                     <td class="ps-3">
                       <div class="fw-bold">

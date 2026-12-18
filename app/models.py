@@ -201,10 +201,14 @@ class Loan(db.Model):
 
     @property
     def total_repaid(self) -> float:
+        # SOURCE OF TRUTH = loan_repayments, not loans.amount_repaid column
+        if self.repayments:
+            # Use loaded repayments if available (dashboard already joined them)
+            total = sum(float(r.amount or 0) for r in self.repayments)
+        else:
+            total = float(self.amount_repaid or 0.0)
         return float(
-            Decimal(str(self.amount_repaid or 0.0)).quantize(
-                Decimal("0.01"), rounding=ROUND_HALF_UP
-            )
+            Decimal(str(total)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         )
 
     @property
