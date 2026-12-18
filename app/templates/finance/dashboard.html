@@ -978,21 +978,21 @@ endblock %} {% block extra_head %}
                     </td>
                     <td>
                       {% if loan.status == 'Fully Paid' %}
-                      <span class="badge bg-success bg-opacity-10 text-success">
-                        Fully Paid
-                      </span>
+                      <span class="badge bg-success bg-opacity-10 text-success"
+                        >Fully Paid</span
+                      >
                       {% elif loan.status in ['Approved', 'Active'] %}
-                      <span class="badge bg-primary bg-opacity-10 text-primary">
-                        {{ loan.status }}
-                      </span>
+                      <span class="badge bg-primary bg-opacity-10 text-primary"
+                        >{{ loan.status }}</span
+                      >
                       {% elif loan.status == 'Defaulted' %}
-                      <span class="badge bg-danger bg-opacity-10 text-danger">
-                        Defaulted
-                      </span>
+                      <span class="badge bg-danger bg-opacity-10 text-danger"
+                        >Defaulted</span
+                      >
                       {% else %}
-                      <span class="badge bg-warning bg-opacity-10 text-warning">
-                        {{ loan.status }}
-                      </span>
+                      <span class="badge bg-warning bg-opacity-10 text-warning"
+                        >{{ loan.status }}</span
+                      >
                       {% endif %}
                     </td>
                     <td class="text-end fw-semibold">
@@ -1024,6 +1024,7 @@ endblock %} {% block extra_head %}
                           data-tenure-months="{{ loan.tenure_months | default(1) }}"
                           data-amount-repaid="{{ repaid_amt | default(0) }}"
                           data-date-applied="{{ loan.date_applied.isoformat() if loan.date_applied else '' }}"
+                          data-date-fully-paid="{{ loan.date_fully_paid.isoformat() if loan.date_fully_paid else '' }}"
                         >
                           <i class="bi bi-pencil"></i>
                         </button>
@@ -3254,7 +3255,8 @@ loan.repayments|default([]) %}
                 value="Unpaid"
                 {%
                 if
-                f.status=="Unpaid"
+                f.status=""
+                ="Unpaid"
                 %}selected{%
                 endif
                 %}
@@ -3265,7 +3267,8 @@ loan.repayments|default([]) %}
                 value="Paid"
                 {%
                 if
-                f.status=="Paid"
+                f.status=""
+                ="Paid"
                 %}selected{%
                 endif
                 %}
@@ -3498,14 +3501,20 @@ loan.repayments|default([]) %}
 
     let activeLoanCycles = 1;
     let amountRepaidManuallyEdited = false;
+    // FIX: Freeze date for Fully Paid loans
+    let activeLoanFullyPaidDate = null;
+    let activeLoanStatus = "";
 
+    // FIX: Count cycles only up to Fully Paid date, not today
     function getCyclesFromDateApplied(isoDateStr) {
       if (!isoDateStr) return 1;
       const applied = new Date(isoDateStr);
       if (Number.isNaN(applied.getTime())) return 1;
+      const endDate = activeLoanFullyPaidDate ? new Date(activeLoanFullyPaidDate) : new Date();
+      if (Number.isNaN(endDate.getTime())) return 1;
       const diffDays = Math.max(
         0,
-        Math.floor((Date.now() - applied.getTime()) / (1000 * 60 * 60 * 24))
+        Math.floor((endDate - applied.getTime()) / (1000 * 60 * 60 * 24))
       );
       return Math.floor(diffDays / 30) + 1;
     }
@@ -3519,6 +3528,13 @@ loan.repayments|default([]) %}
 
     function autoFillRepaidFromPrincipal() {
       if (!amountRepaidEl) return;
+      // FIX: NEVER auto-inflate Repaid for an already Fully Paid loan.
+      // Total Due == Repaid for Fully Paid, so keep the real Repaid value.
+      if (statusSelectEl && statusSelectEl.value === "Fully Paid" && activeLoanFullyPaidDate) {
+        return;
+      }
+      // FIX: If user just switched a loan TO Fully Paid, Repaid should = frozen Due (cycles up to today)
+      // That is correct for a NEW full payment, because cycles are frozen at today in that case.
       const computedDue = computeCompoundedTotalDue();
       amountRepaidEl.value = Number.isInteger(computedDue)
         ? computedDue.toFixed(1)
@@ -3567,8 +3583,20 @@ loan.repayments|default([]) %}
 
     if (statusSelectEl) {
       statusSelectEl.addEventListener("change", function () {
+        // FIX: If switching TO Fully Paid for the first time (no frozen date yet),
+        // allow auto-fill from today's frozen cycles. If already Fully Paid, do nothing.
         if (this.value === "Fully Paid" && !amountRepaidManuallyEdited) {
-          autoFillRepaidFromPrincipal();
+          if (!activeLoanFullyPaidDate) {
+            activeLoanFullyPaidDate = new Date().toISOString();
+            activeLoanCycles = getCyclesFromDateApplied(
+              document.querySelector(".js-edit-loan-btn:focus")?.getAttribute("data-date-applied") || ""
+            );
+            // Recompute cycles from the stored applied date via the modal fields is not available,
+            // so just auto-fill from current cycles (which were computed at open)
+            autoFillRepaidFromPrincipal();
+            // Clear the temp date so saving does not confuse backend - backend stamps its own date
+            activeLoanFullyPaidDate = null;
+          }
         }
       });
     }
@@ -3590,6 +3618,9 @@ loan.repayments|default([]) %}
         if (!loanId || loanId === "0") return;
 
         amountRepaidManuallyEdited = false;
+        // FIX: Capture frozen date + status before computing cycles
+        activeLoanStatus = this.getAttribute("data-status") || "Pending";
+        activeLoanFullyPaidDate = this.getAttribute("data-date-fully-paid") || null;
         activeLoanCycles = getCyclesFromDateApplied(
           this.getAttribute("data-date-applied")
         );

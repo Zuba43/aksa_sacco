@@ -174,16 +174,27 @@ class Loan(db.Model):
         if self.status in ("Rejected", "Pending"):
             return 0
         start_dt = self.date_approved or self.date_applied or datetime.utcnow()
-        elapsed_days = max(0, (datetime.utcnow() - start_dt).days)
+        # FIX: Freeze cycles at Fully Paid date, not today
+        if self.status == "Fully Paid":
+            end_dt = self.date_fully_paid or self.last_repayment_date or self.last_repaid_at or datetime.utcnow()
+        else:
+            end_dt = datetime.utcnow()
+        elapsed_days = max(0, (end_dt - start_dt).days)
         return (elapsed_days // 30) + 1
 
     @property
     def total_due(self) -> float:
+        # FIX: If Fully Paid, Total Due = Amount Actually Paid. Interest stops.
+        if self.status == "Fully Paid":
+            return float(
+                Decimal(str(self.amount_repaid or 0.0)).quantize(
+                    Decimal("0.01"), rounding=ROUND_HALF_UP
+                )
+            )
         principal = Decimal(str(self.amount_requested or 0.0))
         cycles = self.compounding_cycles
         if principal <= 0 or cycles <= 0:
             return float(principal.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
-
         rate_factor = Decimal("1") + (Decimal(str(self.interest_rate or 0.0)) / Decimal("100"))
         due = principal * (rate_factor ** cycles)
         return float(due.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
@@ -221,7 +232,6 @@ class Loan(db.Model):
         principal = Decimal(str(self.amount_requested or 0.0))
         months = max(1, int(self.tenure_months or 1))
         monthly_rate = Decimal(str(self.interest_rate or 0.0)) / Decimal("100")
-
         month_1_installment = (principal / Decimal(months)) + (principal * monthly_rate)
         total_monthly_burden = Decimal(str(self.existing_monthly_debt or 0.0)) + month_1_installment
         dti = (total_monthly_burden / income) * Decimal("100")
@@ -242,7 +252,6 @@ class Loan(db.Model):
         )
         if payment_decimal <= Decimal("0.00"):
             raise ValueError("Repayment amount must be greater than zero.")
-
         current_repaid = Decimal(str(self.amount_repaid or 0.0))
         self.amount_repaid = float(
             (current_repaid + payment_decimal).quantize(
@@ -250,7 +259,6 @@ class Loan(db.Model):
             )
         )
         self.last_repaid_at = now
-
         repayment = LoanRepayment(
             loan_id=self.id,
             user_id=paid_by_user_id or self.user_id,
@@ -261,35 +269,30 @@ class Loan(db.Model):
             notes=notes,
         )
         db.session.add(repayment)
-
         self.check_and_update_status(now=now)
         return repayment
 
     def check_and_update_status(self, now: datetime | None = None) -> str:
         now = now or datetime.utcnow()
-
         if self.status == "Rejected":
             return self.status
-
+        # FIX: Once Fully Paid, stay Fully Paid. Backfill date if missing.
+        if self.status == "Fully Paid":
+            if not self.date_fully_paid:
+                self.date_fully_paid = self.last_repayment_date or self.last_repaid_at or now
+            return self.status
         if self.status in ("Approved", "Active", "Defaulted") and self.balance_remaining <= 0:
             self.status = "Fully Paid"
             if not self.date_fully_paid:
                 self.date_fully_paid = now
             return self.status
-
-        if self.status == "Fully Paid":
-            return self.status
-
         start_dt = self.date_approved or self.date_applied or now
         delta_days = (now - start_dt).days
-
         if self.status in ("Approved", "Active") and delta_days >= 90:
             self.status = "Defaulted"
         elif self.status == "Approved" and (self.amount_repaid or 0.0) > 0:
             self.status = "Active"
-
         return self.status
-
 
 class LoanRepayment(db.Model):
     __tablename__ = "loan_repayments"
@@ -306,7 +309,7 @@ class LoanRepayment(db.Model):
 
     loan = db.relationship("Loan", back_populates="repayments")
     user = db.relationship("User", backref=db.backref("loan_repayments", lazy=True))
-    
+     
 class Expense(db.Model):
     __tablename__ = "expenses"
 

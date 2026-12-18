@@ -12,13 +12,11 @@ from app.models import Expense, FineFee, Loan, LoanRepayment, Savings, User
 
 finance_bp = Blueprint("finance", __name__, url_prefix="/finance")
 
-
 def _can_manage_finance():
     return (
         getattr(current_user, "role", None) in ["finance", "treasurer", "chair"]
         or bool(getattr(current_user, "is_finance", False))
     )
-
 
 @finance_bp.app_template_filter("compact_num")
 def compact_num(value):
@@ -32,7 +30,6 @@ def compact_num(value):
             val = float(cleaned) if cleaned else 0.0
         except (ValueError, TypeError):
             val = 0.0
-
     if val >= 1_000_000_000:
         return f"{val / 1_000_000_000:.4f}".rstrip("0").rstrip(".") + "B"
     if val >= 1_000_000:
@@ -41,13 +38,11 @@ def compact_num(value):
         return f"{val / 1_000:.2f}".rstrip("0").rstrip(".") + "K"
     return f"{val:,.0f}"
 
-
 def issue_savings_token():
     token = str(uuid.uuid4())
     session["savings_tx_token"] = token
     session.modified = True
     return token
-
 
 @finance_bp.route("/dashboard")
 @login_required
@@ -71,6 +66,10 @@ def dashboard():
     status_updated = False
     for loan in raw_loans:
         old_status = loan.status
+        # FIX: Backfill date_fully_paid for old Fully Paid loans so interest freezes
+        if loan.status == "Fully Paid" and not loan.date_fully_paid:
+            loan.date_fully_paid = loan.last_repayment_date or loan.last_repaid_at or loan.date_applied
+            status_updated = True
         loan.check_and_update_status()
         if loan.status != old_status:
             status_updated = True
@@ -120,6 +119,7 @@ def dashboard():
     )
 
     # 2. Loan Calculations & Profits (using Loan model properties)
+    # FIX: For Fully Paid, total_due now == total_repaid, so profit = repaid - principal (frozen, not growing)
     unpaid_loans = 0.0
     loan_profits = 0.0
 
@@ -256,7 +256,6 @@ def dashboard():
         tx_token=tx_token,
     )
 
-
 # ================= ADMIN / TREASURER ACTION ROUTES =================
 
 @finance_bp.route("/admin/record-loan", methods=["POST"])
@@ -335,6 +334,9 @@ def admin_record_loan():
             date_reviewed=loan_date if is_disbursed else None,
             chair_recommendation="Historical Record" if is_disbursed else None,
         )
+        # FIX: If created as Fully Paid, freeze interest at loan_date
+        if status == "Fully Paid":
+            new_loan.date_fully_paid = loan_date
         new_loan.dti_ratio = new_loan.calculate_dti()
 
         db.session.add(new_loan)
@@ -364,7 +366,6 @@ def admin_record_loan():
         flash(f"Error recording loan: {str(e)}", "danger")
 
     return redirect(url_for("finance.dashboard"))
-
 
 @finance_bp.route("/admin/make-expense", methods=["POST"])
 @login_required
@@ -404,7 +405,6 @@ def admin_make_expense():
 
     return redirect(url_for("finance.dashboard"))
 
-
 @finance_bp.route("/admin/record-fine", methods=["POST"])
 @login_required
 def admin_record_fine():
@@ -443,7 +443,6 @@ def admin_record_fine():
 
     return redirect(url_for("finance.dashboard"))
 
-
 @finance_bp.route("/admin/pay-fine/<int:fine_id>", methods=["POST"])
 @login_required
 def admin_pay_fine(fine_id):
@@ -461,7 +460,6 @@ def admin_pay_fine(fine_id):
         flash(f"Error updating fine: {str(e)}", "danger")
 
     return redirect(url_for("finance.dashboard"))
-
 
 @finance_bp.route("/savings/edit/<int:id>", methods=["POST"])
 @login_required
@@ -490,7 +488,6 @@ def edit_savings(id):
 
     return redirect(url_for("finance.dashboard"))
 
-
 @finance_bp.route("/savings/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_savings(id):
@@ -509,7 +506,6 @@ def delete_savings(id):
         flash(f"Error deleting record: {e}", "danger")
 
     return redirect(url_for("finance.dashboard"))
-
 
 # ================= LOAN REPAYMENT EDIT & DELETE ROUTES =================
 
@@ -554,7 +550,6 @@ def edit_loan_repayment(id):
 
     return redirect(url_for("finance.dashboard"))
 
-
 @finance_bp.route("/repayment/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_loan_repayment(id):
@@ -579,7 +574,6 @@ def delete_loan_repayment(id):
         flash(f"Error deleting repayment: {e}", "danger")
 
     return redirect(url_for("finance.dashboard"))
-
 
 # ================= FINES & FEES EDIT & DELETE ROUTES =================
 
@@ -613,7 +607,6 @@ def edit_fine(id):
 
     return redirect(url_for("finance.dashboard"))
 
-
 @finance_bp.route("/fine/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_fine(id):
@@ -632,7 +625,6 @@ def delete_fine(id):
         flash(f"Error deleting fine/fee: {e}", "danger")
 
     return redirect(url_for("finance.dashboard"))
-
 
 # ================= LOAN PORTFOLIO EDIT & DELETE ROUTES =================
 
@@ -679,6 +671,13 @@ def edit_loan(loan_id):
         loan.interest_rate = interest_rate
         loan.status = status
 
+        # FIX: Freeze / unfreeze interest when status changes manually
+        if status == "Fully Paid" and not loan.date_fully_paid:
+            loan.date_fully_paid = datetime.utcnow()
+        if status in ("Approved", "Active", "Defaulted") and loan.date_fully_paid:
+            # Re-opening a loan: allow interest to resume from now
+            loan.date_fully_paid = None
+
         if repaid_delta > 0:
             loan.record_repayment(
                 amount=repaid_delta,
@@ -717,7 +716,6 @@ def edit_loan(loan_id):
         flash(f"Could not update loan record: {str(e)}", "danger")
 
     return redirect(url_for("finance.dashboard"))
-
 
 @finance_bp.route("/loans/<int:loan_id>/delete", methods=["POST"])
 @login_required
