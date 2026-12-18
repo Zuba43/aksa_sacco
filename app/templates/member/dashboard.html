@@ -14,31 +14,18 @@
     --aksa-grad-end: #9d94ff;
   }
 
-  /* Override base.html light background & hide top navbar for app-like bottom nav */
   body.bg-light,
   body {
     background-color: var(--aksa-bg-dark) !important;
     color: #f8fafc !important;
     padding-bottom: 6.25rem;
   }
-  nav.navbar.sticky-top {
-    display: none !important;
-  }
-  footer.bg-dark {
-    display: none !important;
-  }
-  #pwaInstallBtn {
-    bottom: 5.5rem !important;
-  }
+  nav.navbar.sticky-top { display: none !important; }
+  footer.bg-dark { display: none !important; }
+  #pwaInstallBtn { bottom: 5.5rem !important; }
 
-  /* Reference Hero Wallet Card */
   .wallet-hero-card {
-    background: linear-gradient(
-      135deg,
-      var(--aksa-grad-start) 0%,
-      var(--aksa-grad-mid) 52%,
-      var(--aksa-grad-end) 100%
-    );
+    background: linear-gradient(135deg, var(--aksa-grad-start) 0%, var(--aksa-grad-mid) 52%, var(--aksa-grad-end) 100%);
     border-radius: 0 0 2rem 2rem;
     padding: 1.5rem 1.35rem 1.75rem;
     box-shadow: 0 18px 40px rgba(91, 92, 230, 0.28);
@@ -46,19 +33,15 @@
     overflow: hidden;
   }
   @media (min-width: 768px) {
-    .wallet-hero-card {
-      border-radius: 1.75rem;
-      padding: 1.75rem 2rem;
-    }
+    .wallet-hero-card { border-radius: 1.75rem; padding: 1.75rem 2rem; }
   }
 
-  /* Light Theme Override (Applied when body has .aksa-light-theme) */
+  /* Light Theme */
   body.bg-light.aksa-light-theme,
   body.aksa-light-theme {
     background-color: #f1f5f9 !important;
     color: #0f172a !important;
   }
-
   body.aksa-light-theme .aksa-dark-card,
   body.aksa-light-theme .promo-banner-card {
     background: #ffffff !important;
@@ -66,81 +49,53 @@
     color: #0f172a !important;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
   }
-
   body.aksa-light-theme .aksa-dark-card .card-header,
   body.aksa-light-theme .aksa-dark-card .list-group-item {
     background-color: transparent !important;
     border-color: #e2e8f0 !important;
     color: #0f172a !important;
   }
-
   body.aksa-light-theme .aksa-dark-card h5,
   body.aksa-light-theme .aksa-dark-card h6,
   body.aksa-light-theme .aksa-dark-card .text-white,
-  body.aksa-light-theme .promo-banner-card h5 {
-    color: #0f172a !important;
-  }
-
+  body.aksa-light-theme .promo-banner-card h5 { color: #0f172a !important; }
   body.aksa-light-theme .promo-banner-card p.text-white,
   body.aksa-light-theme .aksa-dark-card .text-secondary,
-  body.aksa-light-theme .aksa-dark-card small.text-secondary {
-    color: #64748b !important;
-  }
-
+  body.aksa-light-theme .aksa-dark-card small.text-secondary { color: #64748b !important; }
   body.aksa-light-theme #notif-section .rounded-4,
   body.aksa-light-theme #minutes-section .rounded-4 {
     background: #f8fafc !important;
     border-color: #e2e8f0 !important;
     color: #0f172a !important;
   }
-
   body.aksa-light-theme #notif-section .rounded-4 h6,
-  body.aksa-light-theme #minutes-section .rounded-4 h6 {
-    color: #0f172a !important;
-  }
-
+  body.aksa-light-theme #minutes-section .rounded-4 h6 { color: #0f172a !important; }
   body.aksa-light-theme #notif-section .rounded-4 p,
-  body.aksa-light-theme #minutes-section .rounded-4 p {
-    color: #475569 !important;
-  }
-
+  body.aksa-light-theme #minutes-section .rounded-4 p { color: #475569 !important; }
   body.aksa-light-theme #minutes-section .btn-outline-light {
     color: #0f172a !important;
     border-color: #cbd5e1 !important;
     background-color: #ffffff !important;
   }
-
-  body.aksa-light-theme #minutes-section .btn-outline-light:hover {
-    background-color: #e2e8f0 !important;
-  }
-
+  body.aksa-light-theme #minutes-section .btn-outline-light:hover { background-color: #e2e8f0 !important; }
   body.aksa-light-theme .promo-banner-card .btn-light {
     background-color: #5b5ce6 !important;
-    border-color: #5b5ce6 !important;
+    border-color: #5bce6 !important;
     color: #ffffff !important;
   }
-
   body.aksa-light-theme .action-feature-card {
     background: #ffffff !important;
     border-color: #e2e8f0 !important;
     color: #0f172a !important;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
   }
-  body.aksa-light-theme .action-feature-card h5 {
-    color: #0f172a !important;
-  }
-  body.aksa-light-theme .action-feature-card p {
-    color: #64748b !important;
-  }
-
-  body.aksa-light-theme .tx-row {
-    border-bottom-color: #e2e8f0 !important;
-  }
+  body.aksa-light-theme .action-feature-card h5 { color: #0f172a !important; }
+  body.aksa-light-theme .action-feature-card p { color: #64748b !important; }
+  body.aksa-light-theme .tx-row { border-bottom-color: #e2e8f0 !important; }
   body.aksa-light-theme .tx-icon-circle {
     background-color: #f8fafc !important;
     border-color: #e2e8f0 !important;
   }
-
   body.aksa-light-theme .table-aksa {
     --bs-table-bg: transparent;
     --bs-table-color: #1e293b;
@@ -152,24 +107,18 @@
     color: #64748b !important;
     border-bottom-color: #e2e8f0 !important;
   }
-
   body.aksa-light-theme .form-control-aksa {
     background-color: #f8fafc !important;
     border-color: #cbd5e1 !important;
     color: #0f172a !important;
   }
-  body.aksa-light-theme .form-control-aksa::-webkit-calendar-picker-indicator {
-    filter: none;
-  }
-
+  body.aksa-light-theme .form-control-aksa::-webkit-calendar-picker-indicator { filter: none; }
   body.aksa-light-theme .floating-bottom-nav {
     background: rgba(255, 255, 255, 0.94) !important;
     border-color: #e2e8f0 !important;
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
   }
-  body.aksa-light-theme .bottom-pill-btn {
-    color: #475569 !important;
-  }
+  body.aksa-light-theme .bottom-pill-btn { color: #475569 !important; }
   body.aksa-light-theme .bottom-pill-btn:hover {
     color: #0f172a !important;
     background: rgba(15, 23, 42, 0.06) !important;
@@ -178,90 +127,52 @@
     background-color: #5b5ce6 !important;
     color: #ffffff !important;
   }
-
-  /* Keep hero gradient text crisp white in both modes */
   body.aksa-light-theme .wallet-hero-card,
   body.aksa-light-theme .wallet-hero-card h2,
-  body.aksa-light-theme .wallet-hero-card .text-white {
-    color: #ffffff !important;
-  }
+  body.aksa-light-theme .wallet-hero-card .text-white { color: #ffffff !important; }
 
   .hero-icon-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
+    width: 42px; height: 42px; border-radius: 50%;
     background: rgba(255, 255, 255, 0.22);
     border: 1px solid rgba(255, 255, 255, 0.25);
     color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-flex; align-items: center; justify-content: center;
     backdrop-filter: blur(8px);
-    transition:
-      transform 0.15s ease,
-      background 0.15s ease;
+    transition: transform 0.15s ease, background 0.15s ease;
     text-decoration: none;
   }
-  .hero-icon-btn:hover {
-    background: rgba(255, 255, 255, 0.32);
-    color: #ffffff;
-    transform: translateY(-1px);
-  }
+  .hero-icon-btn:hover { background: rgba(255, 255, 255, 0.32); color: #ffffff; transform: translateY(-1px); }
 
   .balance-toggle-btn {
-    background: transparent;
-    border: none;
+    background: transparent; border: none;
     color: rgba(255, 255, 255, 0.88);
-    padding: 0.25rem 0.4rem;
-    border-radius: 0.5rem;
+    padding: 0.25rem 0.4rem; border-radius: 0.5rem;
     transition: background 0.15s ease;
   }
-  .balance-toggle-btn:hover {
-    background: rgba(255, 255, 255, 0.15);
-    color: #ffffff;
-  }
+  .balance-toggle-btn:hover { background: rgba(255, 255, 255, 0.15); color: #ffffff; }
 
-  /* 4 Quick Action Tiles */
   .quick-action-btn {
     background: rgba(255, 255, 255, 0.18);
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 1.15rem;
     padding: 0.85rem 0.5rem;
-    color: #ffffff;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    font-size: 0.82rem;
-    font-weight: 500;
+    color: #ffffff; width: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.4rem; font-size: 0.82rem; font-weight: 500;
     backdrop-filter: blur(10px);
     transition: all 0.2s ease;
     text-decoration: none;
   }
-  .quick-action-btn:hover {
-    background: rgba(255, 255, 255, 0.28);
-    color: #ffffff;
-    transform: translateY(-2px);
-  }
-  .quick-action-btn i {
-    font-size: 1.15rem;
-  }
+  .quick-action-btn:hover { background: rgba(255, 255, 255, 0.28); color: #ffffff; transform: translateY(-2px); }
+  .quick-action-btn i { font-size: 1.15rem; }
 
-  /* Action Feature Cards (Savings & Loans Tabs) */
   .action-feature-card {
     background: linear-gradient(145deg, #161926 0%, #1d2133 100%);
     border: 1px solid var(--aksa-border);
     border-radius: 1.35rem;
     padding: 1.35rem;
-    color: #ffffff;
-    text-align: left;
-    width: 100%;
-    transition:
-      transform 0.2s ease,
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
+    color: #ffffff; text-align: left; width: 100%;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .action-feature-card:hover {
     transform: translateY(-3px);
@@ -269,40 +180,23 @@
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
   }
   .feature-icon-pill {
-    width: 48px;
-    height: 48px;
-    border-radius: 1rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    width: 48px; height: 48px; border-radius: 1rem;
+    display: inline-flex; align-items: center; justify-content: center;
     font-size: 1.35rem;
   }
 
-  /* Promo / Dividend Banner */
   .promo-banner-card {
     background: linear-gradient(120deg, #161824 0%, #1f2235 55%, #4c469b 135%);
     border: 1px solid var(--aksa-border);
     border-radius: 1.35rem;
-    overflow: hidden;
-    position: relative;
+    overflow: hidden; position: relative;
   }
   .promo-wave-accent {
     background:
-      radial-gradient(
-        circle at 85% 30%,
-        rgba(157, 148, 255, 0.35),
-        transparent 60%
-      ),
-      repeating-linear-gradient(
-        -35deg,
-        rgba(255, 255, 255, 0.05) 0px,
-        rgba(255, 255, 255, 0.05) 6px,
-        transparent 6px,
-        transparent 14px
-      );
+      radial-gradient(circle at 85% 30%, rgba(157, 148, 255, 0.35), transparent 60%),
+      repeating-linear-gradient(-35deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 6px, transparent 6px, transparent 14px);
   }
 
-  /* Dark Cards & Feed */
   .aksa-dark-card {
     background-color: var(--aksa-surface);
     border: 1px solid var(--aksa-border);
@@ -321,36 +215,22 @@
   }
 
   .tx-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
     padding: 0.85rem 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     gap: 0.75rem;
   }
-  .tx-row:last-child {
-    border-bottom: none;
-  }
+  .tx-row:last-child { border-bottom: none; }
   .tx-icon-circle {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
+    width: 42px; height: 42px; border-radius: 50%;
     background-color: var(--aksa-surface-2);
     border: 1px solid var(--aksa-border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 1rem;
   }
-  .tx-credit-icon {
-    color: #34d399;
-  }
-  .tx-debit-icon {
-    color: #f87171;
-  }
+  .tx-credit-icon { color: #34d399; }
+  .tx-debit-icon { color: #f87171; }
 
-  /* Dark Inputs & Tables */
   .form-control-aksa {
     background-color: var(--aksa-surface-2);
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -362,9 +242,7 @@
     color: #ffffff;
     box-shadow: 0 0 0 0.2rem rgba(157, 148, 255, 0.2);
   }
-  .form-control-aksa::-webkit-calendar-picker-indicator {
-    filter: invert(1);
-  }
+  .form-control-aksa::-webkit-calendar-picker-indicator { filter: invert(1); }
 
   .table-aksa {
     --bs-table-bg: transparent;
@@ -374,345 +252,224 @@
     --bs-table-hover-color: #ffffff;
   }
   .table-aksa thead th {
-    color: #94a3b8;
-    font-weight: 600;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    color: #94a3b8; font-weight: 600; font-size: 0.78rem;
+    text-transform: uppercase; letter-spacing: 0.04em;
     border-bottom-color: rgba(255, 255, 255, 0.1);
   }
 
-  /* Floating Bottom Pill Navigation */
   .floating-bottom-nav {
-    position: fixed;
-    bottom: 1rem;
-    left: 50%;
+    position: fixed; bottom: 1rem; left: 50%;
     transform: translateX(-50%);
     background: rgba(28, 30, 42, 0.94);
     backdrop-filter: blur(18px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
     padding: 0.38rem 0.5rem;
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
+    display: flex; align-items: center; gap: 0.3rem;
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
     z-index: 1030;
     max-width: calc(100vw - 1.25rem);
   }
   .bottom-pill-btn {
-    border: none;
-    background: transparent;
-    color: #cbd5e1;
-    border-radius: 999px;
-    padding: 0.58rem 0.95rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.86rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-    cursor: pointer;
+    border: none; background: transparent; color: #cbd5e1;
+    border-radius: 999px; padding: 0.58rem 0.95rem;
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    font-size: 0.86rem; font-weight: 600; text-decoration: none;
+    transition: all 0.2s ease; white-space: nowrap; cursor: pointer;
   }
-  .bottom-pill-btn:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .bottom-pill-btn .nav-label {
-    display: none;
-  }
-  .bottom-pill-btn.active {
-    background-color: #ffffff;
-    color: #11131c;
-    padding: 0.58rem 1.15rem;
-  }
-  .bottom-pill-btn.active .nav-label {
-    display: inline;
-  }
+  .bottom-pill-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+  .bottom-pill-btn .nav-label { display: none; }
+  .bottom-pill-btn.active { background-color: #ffffff; color: #11131c; padding: 0.58rem 1.15rem; }
+  .bottom-pill-btn.active .nav-label { display: inline; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid px-0 px-md-3">
   <div class="row justify-content-center g-0">
-    <!-- Full-Width Main Content Body -->
     <main class="col-12 col-xl-9 px-0 px-md-2 pt-0 pt-md-3">
-      <!-- Flash Messages Container -->
+
+      <!-- Flash Messages -->
       {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
       <div class="px-3 px-md-0 pt-3 pt-md-0 mb-3">
         {% for category, message in messages %}
-        <div
-          class="alert alert-{{ 'danger' if category in ('error', 'danger') else 'success' if category == 'success' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show shadow-sm rounded-3"
-          role="alert"
-        >
+        <div class="alert alert-{{ 'danger' if category in ('error', 'danger') else 'success' if category == 'success' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show shadow-sm rounded-3" role="alert">
           <div class="d-flex align-items-center">
-            <i
-              class="bi {{ 'bi-check-circle-fill text-success' if category == 'success' else 'bi-exclamation-triangle-fill text-danger' if category in ('error', 'danger') else 'bi-info-circle-fill text-info' }} fs-5 me-2"
-            ></i>
+            <i class="bi {{ 'bi-check-circle-fill text-success' if category == 'success' else 'bi-exclamation-triangle-fill text-danger' if category in ('error', 'danger') else 'bi-info-circle-fill text-info' }} fs-5 me-2"></i>
             <div>{{ message }}</div>
           </div>
-          <button
-            type="button"
-            class="btn-close"
-            data-bs-dismiss="alert"
-            aria-label="Close"
-          ></button>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         {% endfor %}
       </div>
       {% endif %}
       {% endwith %}
 
-      <!-- ========================================================= -->
-      <!-- TAB 1: HOME (Overview, Balance, Quick Actions & Feed)     -->
-      <!-- ========================================================= -->
+      <!-- TAB 1: HOME -->
       <div class="dashboard-tab-pane" id="tab-home">
-        <!-- HERO GRADIENT WALLET CARD -->
+
+        <!-- HERO WALLET CARD -->
         <section class="wallet-hero-card mb-4">
-          <!-- Top Header Row -->
           <div class="d-flex justify-content-between align-items-center mb-4">
             <div class="d-flex align-items-center gap-3">
-              <button
-                type="button"
-                class="p-0 border-0 bg-transparent rounded-circle overflow-hidden flex-shrink-0"
-                style="
-                  width: 46px;
-                  height: 46px;
-                  border: 2px solid rgba(255, 255, 255, 0.45) !important;
-                "
-                data-bs-toggle="modal"
-                data-bs-target="#profileModal"
-                title="Profile Info"
-              >
+              <button type="button" class="p-0 border-0 bg-transparent rounded-circle overflow-hidden flex-shrink-0" style="width: 46px; height: 46px; border: 2px solid rgba(255, 255, 255, 0.45) !important;" data-bs-toggle="modal" data-bs-target="#profileModal" title="Profile Info">
                 {% if current_user.passport_photo %}
-                <img
-                  src="{{ url_for('static', filename='uploads/kyc/' ~ current_user.passport_photo) }}"
-                  alt="Profile Picture"
-                  class="w-100 h-100 object-fit-cover"
-                />
+                <img src="{{ url_for('static', filename='uploads/kyc/' ~ current_user.passport_photo) }}" alt="Profile Picture" class="w-100 h-100 object-fit-cover" />
                 {% else %}
-                <span
-                  class="w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-50 text-white fs-4"
-                >
-                  <i class="bi bi-person-fill"></i>
-                </span>
+                <span class="w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-50 text-white fs-4"><i class="bi bi-person-fill"></i></span>
                 {% endif %}
               </button>
               <div>
                 <div class="small text-white text-opacity-75">Good morning</div>
-                <div class="fw-bold fs-6 text-white">
-                  {{ current_user.fname }} {{ current_user.lname }} &#128075;
-                </div>
+                <div class="fw-bold fs-6 text-white">{{ current_user.fname }} {{ current_user.lname }} &#128075;</div>
               </div>
             </div>
-
             <div class="d-flex align-items-center gap-2">
               {% if current_user.role != 'member' %}
-              <a
-                href="{{ url_for(current_user.role ~ '.dashboard') }}"
-                class="btn btn-sm btn-warning rounded-pill fw-semibold px-3 d-none d-sm-inline-flex align-items-center gap-1"
-                title="Switch to {{ current_user.role|capitalize }} Desk"
-              >
+              <a href="{{ url_for(current_user.role ~ '.dashboard') }}" class="btn btn-sm btn-warning rounded-pill fw-semibold px-3 d-none d-sm-inline-flex align-items-center gap-1" title="Switch to {{ current_user.role|capitalize }} Desk">
                 <i class="bi bi-shield-lock"></i> {{ current_user.role|capitalize }}
               </a>
               {% endif %}
-              <button
-                type="button"
-                class="hero-icon-btn"
-                data-bs-toggle="modal"
-                data-bs-target="#viewSavingsModal"
-                title="Savings Wallet"
-              >
-                <i class="bi bi-wallet2"></i>
-              </button>
-
-              <button
-                type="button"
-                class="hero-icon-btn"
-                id="themeToggleBtn"
-                aria-label="Toggle light or dark theme"
-                title="Switch Light / Dark Theme"
-              >
-                <i class="bi bi-sun-fill" id="themeToggleIcon"></i>
-              </button>
-              <a
-                href="{{ url_for('auth.logout') }}"
-                class="hero-icon-btn"
-                title="Logout"
-              >
-                <i class="bi bi-box-arrow-right"></i>
-              </a>
+              <button type="button" class="hero-icon-btn" data-bs-toggle="modal" data-bs-target="#viewSavingsModal" title="Savings Wallet"><i class="bi bi-wallet2"></i></button>
+              <button type="button" class="hero-icon-btn" id="themeToggleBtn" aria-label="Toggle light or dark theme" title="Switch Light / Dark Theme"><i class="bi bi-sun-fill" id="themeToggleIcon"></i></button>
+              <a href="{{ url_for('auth.logout') }}" class="hero-icon-btn" title="Logout"><i class="bi bi-box-arrow-right"></i></a>
             </div>
           </div>
 
-          <!-- Wallet Balance Display + Eye Toggle -->
           <div class="mb-4">
-            <div class="small text-white text-opacity-75 mb-1">
-              Total Accumulated Savings
-            </div>
+            <div class="small text-white text-opacity-75 mb-1">Total Accumulated Savings</div>
             <div class="d-flex align-items-center gap-2">
-              <h2
-                class="fw-bold text-white mb-0 display-6"
-                id="walletBalanceText"
-              >
-                UGX {{ "{:,.2f}".format(total_savings | default(0)) }}
-              </h2>
-              <h2
-                class="fw-bold text-white mb-0 display-6 d-none"
-                id="walletBalanceMasked"
-              >
-                UGX •••••••
-              </h2>
-              <button
-                type="button"
-                class="balance-toggle-btn"
-                id="toggleBalanceBtn"
-                aria-label="Toggle balance visibility"
-                title="Show / Hide balance"
-              >
-                <i class="bi bi-eye-slash fs-5" id="toggleBalanceIcon"></i>
-              </button>
+              <h2 class="fw-bold text-white mb-0 display-6" id="walletBalanceText">UGX {{ "{:,.2f}".format(total_savings | default(0)) }}</h2>
+              <h2 class="fw-bold text-white mb-0 display-6 d-none" id="walletBalanceMasked">UGX •••••••</h2>
+              <button type="button" class="balance-toggle-btn" id="toggleBalanceBtn" aria-label="Toggle balance visibility" title="Show / Hide balance"><i class="bi bi-eye-slash fs-5" id="toggleBalanceIcon"></i></button>
             </div>
-            <div
-              class="small text-white text-opacity-75 mt-1"
-              id="projected-profits"
-            >
-              Est. Dividend & Projected Profits (5%):
-              <strong class="text-white">
-                UGX {{ "{:,.2f}".format(projected_profit | default(0)) }}
-              </strong>
+            <div class="small text-white text-opacity-75 mt-1" id="projected-profits">
+              Est. Dividend &amp; Projected Profits (5%):
+              <strong class="text-white">UGX {{ "{:,.2f}".format(projected_profit | default(0)) }}</strong>
             </div>
           </div>
 
-          <!-- 4 Quick Action Buttons -->
           <div class="row g-2 g-sm-3 text-center">
             <div class="col-3">
-              <button
-                type="button"
-                class="quick-action-btn js-open-savings-modal"
-                data-period="friday"
-              >
-                <i class="bi bi-arrow-up-right"></i>
-                <span>Save</span>
-              </button>
+              <button type="button" class="quick-action-btn js-open-savings-modal" data-period="friday"><i class="bi bi-arrow-up-right"></i><span>Save</span></button>
             </div>
             <div class="col-3">
-              <a
-                href="{{ url_for('loans.apply_loan', source='member') }}"
-                class="quick-action-btn"
-              >
-                <i class="bi bi-cash-stack"></i>
-                <span>Loan</span>
-              </a>
+              <a href="{{ url_for('loans.apply_loan', source='member') }}" class="quick-action-btn"><i class="bi bi-cash-stack"></i><span>Loan</span></a>
             </div>
             <div class="col-3">
-              <button
-                type="button"
-                class="quick-action-btn"
-                data-bs-toggle="modal"
-                data-bs-target="#repayLoanModal"
-              >
-                <i class="bi bi-plus-lg"></i>
-                <span>Repay</span>
-              </button>
+              <button type="button" class="quick-action-btn" data-bs-toggle="modal" data-bs-target="#repayLoanModal"><i class="bi bi-plus-lg"></i><span>Repay</span></button>
             </div>
             <div class="col-3">
-              <button
-                type="button"
-                class="quick-action-btn"
-                data-bs-toggle="modal"
-                data-bs-target="#profileModal"
-              >
-                <i class="bi bi-three-dots"></i>
-                <span>More</span>
-              </button>
+              <button type="button" class="quick-action-btn" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="bi bi-three-dots"></i><span>More</span></button>
             </div>
           </div>
         </section>
 
+        <!-- HOME BODY: Promo + Loan Balance + Transactions -->
         <div class="px-3 px-md-0">
-          <!-- Promo / Dividend Banner Card -->
+
+          <!-- Promo Banner -->
           <div class="promo-banner-card p-4 mb-4">
             <div class="row align-items-center g-3">
               <div class="col-sm-8 position-relative" style="z-index: 2">
                 <h5 class="fw-bold text-white mb-1">Weekly Friday Savings</h5>
-                <p class="small text-white text-opacity-75 mb-3">
-                  Earn an estimated 5% annual return and build your SACCO credit
-                  eligibility
-                </p>
-                <button
-                  type="button"
-                  class="btn btn-light rounded-pill fw-semibold px-4 py-2 text-dark small js-open-savings-modal"
-                  data-period="friday"
-                >
-                  Deposit now
-                </button>
+                <p class="small text-white text-opacity-75 mb-3">Earn an estimated 5% annual return and build your SACCO credit eligibility</p>
+                <button type="button" class="btn btn-light rounded-pill fw-semibold px-4 py-2 text-dark small js-open-savings-modal" data-period="friday">Deposit now</button>
               </div>
               <div class="col-sm-4 d-none d-sm-block">
-                <div
-                  class="promo-wave-accent rounded-4 h-100"
-                  style="min-height: 110px"
-                ></div>
+                <div class="promo-wave-accent rounded-4 h-100" style="min-height: 110px"></div>
               </div>
             </div>
           </div>
 
-          <!-- Recent Transactions Feed (Home Overview) -->
+          <!-- My Loan - Last Payment + Balance -->
+          {% if loans %}
+          <div class="aksa-dark-card p-3 p-sm-4 mb-4" style="border: 1px solid rgba(25,135,84,0.4);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0 text-white"><i class="bi bi-cash-coin me-2 text-success"></i>My Loan Balance</h5>
+              {% if loans|length > 1 %}
+              <span class="badge bg-success-subtle text-success">{{ loans|length }} Loans</span>
+              {% endif %}
+            </div>
+            <div class="row g-3 text-center mb-3">
+              <div class="col-4">
+                <div class="text-secondary" style="font-size: 0.75rem;">Total Due</div>
+                <div class="fw-bold text-white">UGX {{ "{:,.0f}".format(total_loan_due or 0) }}</div>
+              </div>
+              <div class="col-4 border-start border-secondary border-opacity-25">
+                <div class="text-secondary" style="font-size: 0.75rem;">Total Repaid</div>
+                <div class="fw-bold text-success">UGX {{ "{:,.0f}".format(total_loan_repaid or 0) }}</div>
+              </div>
+              <div class="col-4 border-start border-secondary border-opacity-25">
+                <div class="text-secondary" style="font-size: 0.75rem;">Balance</div>
+                <div class="fw-bold {% if total_loan_balance and total_loan_balance > 0 %}text-danger{% else %}text-success{% endif %}">UGX {{ "{:,.0f}".format(total_loan_balance or 0) }}</div>
+              </div>
+            </div>
+            <hr class="border-secondary border-opacity-25 my-2">
+            {% if overall_last_payment %}
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-3">
+                <div class="tx-icon-circle tx-credit-icon"><i class="bi bi-check-circle-fill"></i></div>
+                <div>
+                  <div class="fw-semibold text-white small">Last Payment</div>
+                  <div class="text-secondary" style="font-size: 0.75rem;">Loan #{{ overall_last_payment.loan_id }}{% if overall_last_payment.payment_method %} · {{ overall_last_payment.payment_method }}{% endif %}{% if overall_last_payment.reference %} · Ref: {{ overall_last_payment.reference }}{% endif %}</div>
+                  <div class="text-secondary" style="font-size: 0.72rem;">{{ overall_last_payment.date_paid.strftime('%d %b %Y, %H:%M') if overall_last_payment.date_paid else 'N/A' }}</div>
+                </div>
+              </div>
+              <div class="text-end fw-bold small text-success">UGX {{ "{:,.2f}".format(overall_last_payment.amount or 0) }}</div>
+            </div>
+            {% else %}
+            <p class="text-secondary small mb-0">No payments yet. Your first payment will show here.</p>
+            {% endif %}
+            {% if loans|length > 1 %}
+            <hr class="border-secondary border-opacity-25 my-3">
+            {% for loan in loans %}
+            <div class="d-flex justify-content-between align-items-center py-1 small">
+              <div class="text-white">Loan #{{ loan.id }} · <span class="badge bg-{{ 'success' if loan.status == 'Fully Paid' else 'primary' }} bg-opacity-10 text-{{ 'success' if loan.status == 'Fully Paid' else 'primary' }}">{{ loan.status }}</span></div>
+              <div class="text-end">
+                {% if loan.last_payment %}
+                <span class="text-success fw-semibold">Last: UGX {{ "{:,.0f}".format(loan.last_payment_amount or 0) }} · {{ loan.last_payment_date.strftime('%d %b %Y') if loan.last_payment_date else "" }}</span>
+                <span class="text-secondary"> | </span>
+                {% else %}
+                <span class="text-secondary">No payment yet | </span>
+                {% endif %}
+                <span class="{% if loan.balance_calc and loan.balance_calc > 0 %}text-danger{% else %}text-success{% endif %} fw-bold">Bal: UGX {{ "{:,.0f}".format(loan.balance_calc or 0) }}</span>
+              </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <!-- Recent Transactions Feed -->
           <div class="aksa-dark-card p-3 p-sm-4 mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <h5 class="fw-bold mb-0 text-white">Transactions</h5>
-              <button
-                type="button"
-                class="btn btn-link text-decoration-none small p-0 js-switch-tab"
-                data-target-tab="tab-savings"
-                style="color: #9d94ff"
-              >
-                View all
-              </button>
+              <button type="button" class="btn btn-link text-decoration-none small p-0 js-switch-tab" data-target-tab="tab-savings" style="color: #9d94ff">View all</button>
             </div>
-
             {% if recent_transactions %}
             <div>
               {% for t in recent_transactions %}
               {% set is_positive = t.is_credit %}
               <div class="tx-row">
                 <div class="d-flex align-items-center gap-3">
-                  <div
-                    class="tx-icon-circle {{ 'tx-credit-icon' if is_positive else 'tx-debit-icon' }}"
-                  >
-                    <i
-                      class="bi {{ 'bi-arrow-down-left' if is_positive else 'bi-arrow-up-right' }}"
-                    ></i>
-                  </div>
+                  <div class="tx-icon-circle {{ 'tx-credit-icon' if is_positive else 'tx-debit-icon' }}"><i class="bi {{ 'bi-arrow-down-left' if is_positive else 'bi-arrow-up-right' }}"></i></div>
                   <div>
                     <div class="fw-semibold text-white small">{{ t.type }}</div>
-                    <div class="text-secondary" style="font-size: 0.75rem">
-                      {{ t.badge if t.badge else 'SACCO Ledger' }}
-                    </div>
-                    <div class="text-secondary" style="font-size: 0.72rem">
-                      {{ t.date.strftime('%d %b %Y, %H:%M') if t.date else 'N/A' }}
-                    </div>
+                    <div class="text-secondary" style="font-size: 0.75rem">{{ t.badge if t.badge else 'SACCO Ledger' }}</div>
+                    <div class="text-secondary" style="font-size: 0.72rem">{{ t.date.strftime('%d %b %Y, %H:%M') if t.date else 'N/A' }}</div>
                   </div>
                 </div>
-                <div
-                  class="text-end fw-bold small {{ 'text-success' if is_positive else 'text-danger' }}"
-                >
-                  {{ '+' if is_positive else '-' }}UGX {{ "{:,.2f}".format(t.amount | default(0)) }}
-                </div>
+                <div class="text-end fw-bold small {{ 'text-success' if is_positive else 'text-danger' }}">{{ '+' if is_positive else '-' }}UGX {{ "{:,.2f}".format(t.amount | default(0)) }}</div>
               </div>
               {% endfor %}
             </div>
             {% else %}
-            <div class="py-4 text-center text-secondary small">
-              No recent transaction activity.
-            </div>
+            <div class="py-4 text-center text-secondary small">No recent transaction activity.</div>
             {% endif %}
           </div>
-        </div>
-      </div>
+
 
       <!-- ========================================================= -->
       <!-- TAB 2: SAVINGS (Friday Card, Custom Card, Date Filter & Tx) -->

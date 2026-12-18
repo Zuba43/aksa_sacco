@@ -19,7 +19,34 @@ def dashboard():
     total_savings = sum(s.amount for s in user_savings)
     projected_profit = total_savings * 0.05
 
-    user_loans = Loan.query.filter_by(user_id=current_user.id).order_by(Loan.date_applied.desc()).all()
+    # NEW: Load loans WITH repayments so last payment is available
+    from sqlalchemy.orm import joinedload
+    user_loans = Loan.query.options(
+        joinedload(Loan.repayments)
+    ).filter_by(user_id=current_user.id).order_by(Loan.date_applied.desc()).all()
+
+    # NEW: Sync each loan from loan_repayments (source of truth) + attach last payment
+    for loan in user_loans:
+        # Sync amount_repaid from loan_repayments
+        reps = list(loan.repayments or [])
+        loan.total_repaid_calc = round(sum(float(r.amount or 0) for r in reps), 2)
+        loan.amount_repaid = loan.total_repaid_calc
+        if reps:
+            # repayments are ordered desc, so [0] = newest = LAST payment
+            last = max(reps, key=lambda r: (r.date_paid or datetime.min, r.id))
+            loan.last_payment = last
+            loan.last_payment_amount = float(last.amount or 0)
+            loan.last_payment_date = last.date_paid
+            loan.last_payment_method = last.payment_method or "—"
+            loan.last_repaid_at = last.date_paid
+        else:
+            loan.last_payment = None
+            loan.last_payment_amount = 0.0
+            loan.last_payment_date = None
+            loan.last_payment_method = None
+        # Balance uses frozen total_due if Fully Paid
+        loan.balance_calc = loan.balance_remaining
+        loan.total_due_calc = loan.total_due
 
     # Automatically evaluate statuses
     status_updated = False
@@ -31,6 +58,18 @@ def dashboard():
 
     if status_updated:
         db.session.commit()
+        # Re-attach after commit (commit can expire objects)
+        for loan in user_loans:
+            reps = list(loan.repayments or [])
+            loan.total_repaid_calc = round(sum(float(r.amount or 0) for r in reps), 2)
+            loan.balance_calc = loan.balance_remaining
+            loan.total_due_calc = loan.total_due
+            if reps:
+                last = max(reps, key=lambda r: (r.date_paid or datetime.min, r.id))
+                loan.last_payment = last
+                loan.last_payment_amount = float(last.amount or 0)
+                loan.last_payment_date = last.date_paid
+                loan.last_payment_method = last.payment_method or "—"
 
     notifications = Notification.query.filter(
         (Notification.user_id == current_user.id) | (Notification.user_id == None)
@@ -44,9 +83,13 @@ def dashboard():
         .all()
     )
 
-    recent_transactions = []
+    # NEW: Overall last payment across ALL loans - for top card
+    overall_last_payment = loan_repayments[0] if loan_repayments else None
+    total_loan_balance = sum(float(l.balance_calc or 0) for l in user_loans)
+    total_loan_due = sum(float(l.total_due_calc or 0) for l in user_loans)
+    total_loan_repaid = sum(float(l.total_repaid_calc or 0) for l in user_loans)
 
-    # 1. Savings Deposits (Credits / Money In to Member Savings)
+    recent_transactions = []
     for s in user_savings:
         recent_transactions.append({
             'date': s.date_recorded,
@@ -55,8 +98,6 @@ def dashboard():
             'is_credit': True,
             'badge': 'Savings Ledger',
         })
-
-    # 2. Loan Installment Repayments (Payments Made by Member)
     for rep in loan_repayments:
         method_label = f" · {rep.payment_method}" if rep.payment_method else ""
         recent_transactions.append({
@@ -66,8 +107,6 @@ def dashboard():
             'is_credit': False,
             'badge': f"Installment Paid{method_label}",
         })
-
-    # 3. Approved / Disbursed Loans (Credits Received)
     for loan in user_loans:
         if loan.status in ('Approved', 'Active', 'Fully Paid', 'Defaulted') and loan.date_approved:
             recent_transactions.append({
@@ -77,8 +116,6 @@ def dashboard():
                 'is_credit': True,
                 'badge': 'Loan Credit',
             })
-
-    # 4. Fines & Fees (Debits / Charges)
     for ff in fines_fees:
         recent_transactions.append({
             'date': ff.date_recorded,
@@ -87,11 +124,7 @@ def dashboard():
             'is_credit': False,
             'badge': f"Fee · {ff.status or 'Recorded'}",
         })
-
-    recent_transactions.sort(
-        key=lambda x: x['date'] if x['date'] else datetime.min,
-        reverse=True,
-    )
+    recent_transactions.sort(key=lambda x: x['date'] if x['date'] else datetime.min, reverse=True)
     recent_transactions = recent_transactions[:5]
 
     return render_template(
@@ -104,8 +137,13 @@ def dashboard():
         recent_minutes=recent_minutes,
         recent_transactions=recent_transactions,
         tx_token=tx_token,
+        # NEW: For top summary card
+        overall_last_payment=overall_last_payment,
+        total_loan_balance=total_loan_balance,
+        total_loan_due=total_loan_due,
+        total_loan_repaid=total_loan_repaid,
     )
-
+    
 def issue_savings_token():
     token = str(uuid.uuid4())
     session["savings_tx_token"] = token
