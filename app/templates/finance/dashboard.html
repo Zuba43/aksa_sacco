@@ -3248,8 +3248,7 @@ loan.repayments|default([]) %}
                 value="Unpaid"
                 {%
                 if
-                f.status=""
-                ="Unpaid"
+                f.status=="Unpaid"
                 %}selected{%
                 endif
                 %}
@@ -3260,8 +3259,7 @@ loan.repayments|default([]) %}
                 value="Paid"
                 {%
                 if
-                f.status=""
-                ="Paid"
+                f.status=="Paid"
                 %}selected{%
                 endif
                 %}
