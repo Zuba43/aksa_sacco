@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 import uuid
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
@@ -306,6 +306,7 @@ def dashboard():
         fy_disbursements=fy_disbursements,
         fy_repayments=fy_repayments,
         tx_token=tx_token,
+        timedelta=timedelta,
     )
 
 # ================= ADMIN / TREASURER ACTION ROUTES =================

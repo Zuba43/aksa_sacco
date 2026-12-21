@@ -2232,7 +2232,7 @@ endblock %} {% block extra_head %}
                 </thead>
                 <tbody>
                   {% for item in all_savings_transactions|default([]) %} {% set
-                  s = item[0] %} {% set u = item[1] %} {% set tx_day =
+                  s = item[0] %}{% set u = item[1] %} {% set tx_day =
                   s.date_recorded.strftime('%Y-%m-%d') if s.date_recorded else
                   '' %} {% set member_search_text = ((u.fname ~ ' ' ~ u.lname ~
                   ' @' ~ u.username ~ ' ' ~ (u.phone or '')) if u else
@@ -2246,18 +2246,19 @@ endblock %} {% block extra_head %}
                     <td class="fw-bold">
                       {% if u %}{{ u.fname }} {{ u.lname }}{% else %}Unknown{%
                       endif %}
-                      <small class="text-muted d-block">
-                        {% if u %}@{{ u.username }} | {{ u.phone }}{% endif %}
-                      </small>
+                      <small class="text-muted d-block"
+                        >{% if u %}@{{ u.username }} | {{ u.phone }}{% endif
+                        %}</small
+                      >
                     </td>
                     <td>
                       {{ s.date_recorded.strftime('%Y-%m-%d %H:%M') if
                       s.date_recorded else 'N/A' }}
                     </td>
                     <td>
-                      <span class="badge bg-success bg-opacity-10 text-success">
-                        {{ s.deposit_type }}
-                      </span>
+                      <span class="badge bg-success bg-opacity-10 text-success"
+                        >{{ s.deposit_type }}</span
+                      >
                     </td>
                     <td class="text-end fw-bold text-success">
                       +{{ "{:,.2f}".format(s.amount) }}
@@ -2298,7 +2299,7 @@ endblock %} {% block extra_head %}
             </div>
           </div>
 
-          <!-- All Loan Repayments Tab (Relational loan_repayments rows) -->
+          <!-- All Loan Repayments Tab - FIXED -->
           <div class="tab-pane fade" id="allRepaymentsTab" role="tabpanel">
             <div class="table-responsive">
               <table class="table table-sm table-hover align-middle mb-0">
@@ -2320,11 +2321,13 @@ endblock %} {% block extra_head %}
                   member_search_text = ((u.fname ~ ' ' ~ u.lname ~ ' @' ~
                   u.username ~ ' ' ~ (u.phone or '')) if u else 'member
                   n/a')|lower %} {% for rep in loan.repayments|default([]) %} {%
-                  set ns_rep_rows.count = ns_rep_rows.count + 1 %} {% set rep_dt
-                  = rep.paid_at if rep.paid_at is defined and rep.paid_at else
-                  (rep.date_recorded if rep.date_recorded is defined and
-                  rep.date_recorded else loan.date_applied) %} {% set rep_day =
-                  rep_dt.strftime('%Y-%m-%d') if rep_dt else '' %}
+                  set ns_rep_rows.count = ns_rep_rows.count + 1 %} {# FIX 1: Use
+                  real field date_paid, NOT paid_at / date_recorded #} {% set
+                  rep_dt_utc = rep.date_paid %} {# FIX 2: Convert UTC -> EAT
+                  (UTC+3) so "Today" filter matches Kampala time #} {% set
+                  rep_dt = rep_dt_utc + timedelta(hours=3) if rep_dt_utc else
+                  None %} {% set rep_day = rep_dt.strftime('%Y-%m-%d') if rep_dt
+                  else '' %}
                   <tr
                     class="history-tx-row"
                     data-tx-date="{{ rep_day }}"
@@ -2333,21 +2336,20 @@ endblock %} {% block extra_head %}
                   >
                     <td class="fw-bold">
                       {% if u %} {{ u.fname }} {{ u.lname }}
-                      <small class="text-muted d-block">
-                        @{{ u.username }} | {{ u.phone }}
-                      </small>
-                      {% else %}
-                      <span class="text-muted">Member N/A</span>
-                      {% endif %}
+                      <small class="text-muted d-block"
+                        >@{{ u.username }} | {{ u.phone }}</small
+                      >
+                      {% else %}<span class="text-muted">Member N/A</span>{%
+                      endif %}
                     </td>
                     <td>
-                      <span class="badge bg-light border text-dark">
-                        Loan #{{ loan.id }}
-                      </span>
-                      <small class="text-muted d-block">
-                        {{ rep.payment_method or 'Payment' }} {% if
-                        rep.reference %} · {{ rep.reference }}{% endif %}
-                      </small>
+                      <span class="badge bg-light border text-dark"
+                        >Loan #{{ loan.id }}</span
+                      >
+                      <small class="text-muted d-block"
+                        >{{ rep.payment_method or 'Payment' }}{% if
+                        rep.reference %} · {{ rep.reference }}{% endif %}</small
+                      >
                     </td>
                     <td>
                       {{ rep_dt.strftime('%Y-%m-%d %H:%M') if rep_dt else 'N/A'
@@ -2380,10 +2382,9 @@ endblock %} {% block extra_head %}
                     </td>
                     {% endif %}
                   </tr>
-                  {% endfor %} {% endfor %}
-                  <tr
-                    class="history-empty-row {{ '' if ns_rep_rows.count > 0 else '' }} d-none"
-                  >
+                  {% endfor %} {% endfor %} {# FIX 3: Clean empty-row - JS
+                  toggles d-none, no broken Jinja logic #}
+                  <tr class="history-empty-row d-none">
                     <td colspan="5" class="text-center text-muted py-3">
                       No loan repayments recorded for the selected day and
                       individual.
@@ -2415,7 +2416,7 @@ endblock %} {% block extra_head %}
                 <tbody>
                   {% set fee_source = all_membership_fees if all_membership_fees
                   is defined else all_fines_transactions|default([]) %} {% for
-                  item in fee_source %} {% set f = item[0] %} {% set u = item[1]
+                  item in fee_source %} {% set f = item[0] %}{% set u = item[1]
                   %} {% if all_membership_fees is defined or (f.fee_type and
                   'membership' in f.fee_type|lower) %} {% set fee_day =
                   f.date_recorded.strftime('%Y-%m-%d') if f.date_recorded else
@@ -2430,27 +2431,26 @@ endblock %} {% block extra_head %}
                   >
                     <td class="fw-bold">
                       {% if u %} {{ u.fname }} {{ u.lname }}
-                      <small class="text-muted d-block">
-                        @{{ u.username }}{% if u.phone %} | {{ u.phone }}{%
-                        endif %}
-                      </small>
+                      <small class="text-muted d-block"
+                        >@{{ u.username }}{% if u.phone %} | {{ u.phone }}{%
+                        endif %}</small
+                      >
                       {% else %} Unknown {% endif %}
                     </td>
                     <td>
-                      <span class="badge bg-success bg-opacity-10 text-success">
-                        {{ f.fee_type or 'Membership Fee' }}
-                      </span>
+                      <span class="badge bg-success bg-opacity-10 text-success"
+                        >{{ f.fee_type or 'Membership Fee' }}</span
+                      >
                     </td>
                     <td>
                       {{ f.date_recorded.strftime('%Y-%m-%d %H:%M') if
                       f.date_recorded else 'N/A' }}
                     </td>
                     <td>
-                      {% if f.status == 'Paid' %}
-                      <span class="badge bg-success">Paid</span>
-                      {% else %}
-                      <span class="badge bg-danger">Unpaid</span>
-                      {% endif %}
+                      {% if f.status == 'Paid' %}<span class="badge bg-success"
+                        >Paid</span
+                      >{% else %}<span class="badge bg-danger">Unpaid</span>{%
+                      endif %}
                     </td>
                     <td class="text-end fw-bold text-success">
                       +{{ "{:,.2f}".format(f.amount) }}
@@ -2475,11 +2475,10 @@ endblock %} {% block extra_head %}
                           <i class="bi bi-check-circle me-1"></i> Mark Paid
                         </button>
                       </form>
-                      {% else %}
-                      <span class="badge bg-success bg-opacity-10 text-success">
-                        <i class="bi bi-check2-all me-1"></i>Received
-                      </span>
-                      {% endif %}
+                      {% else %}<span
+                        class="badge bg-success bg-opacity-10 text-success"
+                        ><i class="bi bi-check2-all me-1"></i>Received</span
+                      >{% endif %}
                     </td>
                     {% if current_user.is_finance or current_user.role ==
                     'finance' %}
@@ -2537,7 +2536,7 @@ endblock %} {% block extra_head %}
                 </thead>
                 <tbody>
                   {% for item in all_fines_transactions|default([]) %} {% set f
-                  = item[0] %} {% set u = item[1] %} {% if not (f.fee_type and
+                  = item[0] %}{% set u = item[1] %} {% if not (f.fee_type and
                   'membership' in f.fee_type|lower) %} {% set fine_day =
                   f.date_recorded.strftime('%Y-%m-%d') if f.date_recorded else
                   '' %} {% set member_search_text = ((u.fname ~ ' ' ~ u.lname ~
@@ -2550,27 +2549,25 @@ endblock %} {% block extra_head %}
                     data-member-search="{{ member_search_text }}"
                   >
                     <td class="fw-bold">
-                      {% if u %}{{ u.fname }} {{ u.lname }}
-                      <small class="text-muted d-block"
+                      {% if u %}{{ u.fname }} {{ u.lname }}<small
+                        class="text-muted d-block"
                         >@{{ u.username }}</small
-                      >
-                      {% endif %}
+                      >{% endif %}
                     </td>
                     <td>
-                      <span class="badge bg-warning bg-opacity-10 text-dark">
-                        {{ f.fee_type }}
-                      </span>
+                      <span class="badge bg-warning bg-opacity-10 text-dark"
+                        >{{ f.fee_type }}</span
+                      >
                     </td>
                     <td>
                       {{ f.date_recorded.strftime('%Y-%m-%d %H:%M') if
                       f.date_recorded else 'N/A' }}
                     </td>
                     <td>
-                      {% if f.status == 'Paid' %}
-                      <span class="badge bg-success">Paid</span>
-                      {% else %}
-                      <span class="badge bg-danger">Unpaid</span>
-                      {% endif %}
+                      {% if f.status == 'Paid' %}<span class="badge bg-success"
+                        >Paid</span
+                      >{% else %}<span class="badge bg-danger">Unpaid</span>{%
+                      endif %}
                     </td>
                     <td class="text-end fw-bold text-warning">
                       +{{ "{:,.2f}".format(f.amount) }}
@@ -2595,9 +2592,8 @@ endblock %} {% block extra_head %}
                           <i class="bi bi-check-circle me-1"></i> Mark Paid
                         </button>
                       </form>
-                      {% else %}
-                      <span class="text-muted small">—</span>
-                      {% endif %}
+                      {% else %}<span class="text-muted small">—</span>{% endif
+                      %}
                     </td>
                     {% if current_user.is_finance or current_user.role ==
                     'finance' %}
@@ -2635,21 +2631,20 @@ endblock %} {% block extra_head %}
             </div>
           </div>
 
-          <!-- Expenses Tab (5 / 10 / All Limit Dropdown) -->
+          <!-- Expenses Tab -->
           <div class="tab-pane fade" id="allExpensesTab" role="tabpanel">
             <div
               class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"
             >
-              <small class="text-muted" id="expenseLimitStatusText">
-                Showing up to 5 recorded institution expenses.
-              </small>
+              <small class="text-muted" id="expenseLimitStatusText"
+                >Showing up to 5 recorded institution expenses.</small
+              >
               <div class="d-flex align-items-center gap-2">
                 <label
                   for="expenseLimitSelect"
                   class="form-label small fw-semibold mb-0 text-nowrap"
+                  >Show:</label
                 >
-                  Show:
-                </label>
                 <select
                   id="expenseLimitSelect"
                   class="form-select form-select-sm"
@@ -2701,16 +2696,14 @@ endblock %} {% block extra_head %}
                     data-member-search="{{ member_search_text }}"
                   >
                     <td class="fw-bold">
-                      {{ exp.title }} {% if u %}
-                      <small class="text-muted d-block">
-                        By: (@{{ u.username }})
-                      </small>
-                      {% endif %}
+                      {{ exp.title }}{% if u %}<small class="text-muted d-block"
+                        >By: (@{{ u.username }})</small
+                      >{% endif %}
                     </td>
                     <td>
-                      <span class="badge bg-danger bg-opacity-10 text-danger">
-                        {{ exp.category }}
-                      </span>
+                      <span class="badge bg-danger bg-opacity-10 text-danger"
+                        >{{ exp.category }}</span
+                      >
                     </td>
                     <td>
                       {{ exp.date_recorded.strftime('%Y-%m-%d') if
@@ -3255,7 +3248,8 @@ loan.repayments|default([]) %}
                 value="Unpaid"
                 {%
                 if
-                f.status=="Unpaid"
+                f.status=""
+                ="Unpaid"
                 %}selected{%
                 endif
                 %}
@@ -3266,7 +3260,8 @@ loan.repayments|default([]) %}
                 value="Paid"
                 {%
                 if
-                f.status=="Paid"
+                f.status=""
+                ="Paid"
                 %}selected{%
                 endif
                 %}
