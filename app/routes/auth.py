@@ -37,7 +37,6 @@ def login():
         
     return render_template('auth/login.html', form=form)
 
-
 @auth_bp.route('/register', methods=['GET', 'POST'])
 def register():
     if current_user.is_authenticated:
@@ -129,7 +128,6 @@ def register():
 
     return render_template('auth/register.html', form=form)
 
-
 @auth_bp.route('/logout')
 @login_required
 def logout():
@@ -137,13 +135,11 @@ def logout():
     flash('You have been logged out.', 'info')
     return redirect(url_for('auth.login'))
 
-
 ALLOWED_PHOTO_EXT = {"png", "jpg", "jpeg", "webp"}
 ALLOWED_ID_EXT = {"pdf", "png", "jpg", "jpeg"}
 
 def _allowed_file(filename, allowed_set):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in allowed_set
-
 
 @auth_bp.route("/update-kyc-documents", methods=["POST"])
 @login_required
@@ -201,6 +197,61 @@ def update_kyc_documents():
     except Exception as e:
         db.session.rollback()
         flash(f"Failed to upload documents: {str(e)}", "danger")
+
+    return redirect(request.referrer or url_for("member.dashboard"))
+
+# =========================================================
+# NEW: Member basic profile edit - Name, Phone, NIN only
+# Parents / Next of Kin / Emergency Contacts are LOCKED here
+# =========================================================
+@auth_bp.route("/update-profile-basic", methods=["POST"])
+@login_required
+def update_profile_basic():
+    fname = (request.form.get("fname") or "").strip()
+    lname = (request.form.get("lname") or "").strip()
+    phone = (request.form.get("phone") or "").strip()
+    nin = (request.form.get("nin") or "").strip()
+
+    if not fname or not lname:
+        flash("First and last name are required.", "danger")
+        return redirect(request.referrer or url_for("member.dashboard"))
+
+    if not phone:
+        flash("Phone number is required.", "danger")
+        return redirect(request.referrer or url_for("member.dashboard"))
+
+    # Prevent duplicate phone (but allow own current phone)
+    existing_phone = User.query.filter(User.phone == phone, User.id != current_user.id).first()
+    if existing_phone:
+        flash("That phone number is already registered to another account.", "danger")
+        return redirect(request.referrer or url_for("member.dashboard"))
+
+    # Prevent duplicate NIN (but allow own current NIN / empty)
+    if nin:
+        existing_nin = User.query.filter(User.nin == nin, User.id != current_user.id).first()
+        if existing_nin:
+            flash("That NIN is already registered to another account.", "danger")
+            return redirect(request.referrer or url_for("member.dashboard"))
+
+    # ONLY these 4 fields are editable
+    current_user.fname = fname
+    current_user.lname = lname
+    current_user.phone = phone
+    if nin:
+        current_user.nin = nin
+
+    # LOCKED - NEVER touched here:
+    # nok_name, nok_phone, nok_relation,
+    # emergency_name_1, emergency_phone_1, emergency_relation_1,
+    # emergency_name_2, emergency_phone_2, emergency_relation_2,
+    # username, email, role, gender, dob, home_district
+
+    try:
+        db.session.commit()
+        flash("Profile updated successfully.", "success")
+    except Exception:
+        db.session.rollback()
+        flash("Failed to update profile. Please try again.", "danger")
 
     return redirect(request.referrer or url_for("member.dashboard"))
 
