@@ -58,7 +58,7 @@ def dashboard():
     total_loans_balance_all = total_outstanding
 
     # --- Members summary ---
-    members = User.query.filter_by(role='member').order_by(User.fname.asc()).all()
+    members = User.query.order_by(User.fname.asc()).all()
     member_stats = []
     for m in members:
         ms = sum(float(s.amount or 0) for s in Savings.query.filter_by(user_id=m.id).all())
@@ -69,6 +69,7 @@ def dashboard():
             'loan_count': len(ml),
             'loan_balance': sum(float(l.balance_calc or 0) for l in ml),
             'pending_count': len([l for l in ml if l.status == 'Pending']),
+            'role': m.role,  # so template can show role
         })
 
     return render_template(
