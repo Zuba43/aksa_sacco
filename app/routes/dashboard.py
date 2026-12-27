@@ -14,5 +14,7 @@ def index():
 
     elif current_user.role == 'finance':
         return redirect(url_for('finance.dashboard'))
+    elif current_user.role == 'treasurer':
+            return redirect(url_for('treasurer.dashboard'))
     else:
         return redirect(url_for('member.dashboard'))

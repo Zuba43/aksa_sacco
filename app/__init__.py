@@ -30,6 +30,7 @@ def create_app(config_class=Config):
     # Register Blueprints
     from app.routes.dashboard import dashboard_bp
     from app.routes.secretary import secretary_bp
+    from app.routes.treasurer import treasurer_bp
     from app.routes.finance import finance_bp
     from app.routes.auth import auth_bp
     from app.routes.member import member_bp
@@ -43,6 +44,7 @@ def create_app(config_class=Config):
     app.register_blueprint(member_bp)
     app.register_blueprint(chair_bp)
     app.register_blueprint(secretary_bp)
+    app.register_blueprint(treasurer_bp)
     app.register_blueprint(finance_bp)
 
     # Main Landing Page Route

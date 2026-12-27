@@ -5,11 +5,9 @@ from app import db, login_manager
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
-
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
-
 
 # 1. Define the AuditLog model first using Flask-SQLAlchemy's db.Model
 class AuditLog(db.Model):
@@ -22,7 +20,6 @@ class AuditLog(db.Model):
     deleted_data = db.Column(db.JSON, nullable=False)
     deleted_by = db.Column(db.String(100), nullable=True)
     deleted_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-
 
 class User(UserMixin, db.Model):
     __tablename__ = "users"
@@ -73,7 +70,7 @@ class User(UserMixin, db.Model):
     savings = db.relationship(
         "Savings", backref="owner", lazy=True, cascade="all, delete-orphan"
     )
-    loans = db.relationship("Loan", back_populates="user", lazy=True)
+    loans = db.relationship("Loan", back_populates="user", lazy=True, foreign_keys="Loan.user_id")
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -83,7 +80,6 @@ class User(UserMixin, db.Model):
 
     def __repr__(self):
         return f"<User {self.username} | Active: {self.is_active_account}>"
-
 
 class Savings(db.Model):
     __tablename__ = "savings"
@@ -95,6 +91,9 @@ class Savings(db.Model):
     friday_date = db.Column(db.Date, nullable=True)
     custom_months = db.Column(db.String(100), nullable=True)
 
+    # FIX: Finance dashboard uses Savings.user, old model only had .owner
+    # Both now work: s.user == s.owner
+    user = db.relationship("User", foreign_keys=[user_id], overlaps="owner,savings")
 
 class Minute(db.Model):
     __tablename__ = "minutes"
@@ -104,7 +103,6 @@ class Minute(db.Model):
     content = db.Column(db.Text, nullable=False)
     file_attachment = db.Column(db.String(255), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
 
 class Notification(db.Model):
     __tablename__ = "notifications"
@@ -120,8 +118,6 @@ class Notification(db.Model):
     is_read = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-
-from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 
 class Loan(db.Model):
@@ -135,6 +131,14 @@ class Loan(db.Model):
     tenure_months = db.Column(db.Integer, nullable=False)
     interest_rate = db.Column(db.Float, nullable=False)           # 10.0 or 20.0 per month
     status = db.Column(db.String(20), default="Pending")
+
+    # ===== NEW: FINANCE APPROVAL - AUDITOR =====
+    # What Finance actually approved. None = not yet decided.
+    # If member asked 500k and Finance approves 300k, Due is on 300k.
+    approved_amount = db.Column(db.Float, nullable=True)
+    approved_by_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    rejection_reason = db.Column(db.String(255), nullable=True)
+    # ============================================
 
     # DTI & affordability fields
     monthly_income = db.Column(db.Float, nullable=False, default=0.0)
@@ -160,7 +164,8 @@ class Loan(db.Model):
     date_reviewed = db.Column(db.DateTime, nullable=True)
 
     # Relationships
-    user = db.relationship("User", back_populates="loans")
+    user = db.relationship("User", back_populates="loans", foreign_keys=[user_id])
+    approved_by = db.relationship("User", foreign_keys=[approved_by_id])
     repayments = db.relationship(
         "LoanRepayment",
         back_populates="loan",
@@ -168,6 +173,14 @@ class Loan(db.Model):
         cascade="all, delete-orphan",
         lazy=True,
     )
+
+    # ===== NEW: Effective Principal =====
+    @property
+    def effective_principal(self) -> float:
+        """Principal Due is calculated on. Approved amount wins, else requested."""
+        if self.approved_amount is not None and float(self.approved_amount) > 0:
+            return float(self.approved_amount)
+        return float(self.amount_requested or 0.0)
 
     @property
     def compounding_cycles(self) -> int:
@@ -184,6 +197,11 @@ class Loan(db.Model):
 
     @property
     def total_due(self) -> float:
+        # FIXED: Rejected / Pending have NO Due yet
+        if self.status == "Rejected":
+            return 0.0
+        if self.status == "Pending":
+            return 0.0
         # FIX: If Fully Paid, Total Due = Amount Actually Paid. Interest stops.
         if self.status == "Fully Paid":
             return float(
@@ -191,7 +209,8 @@ class Loan(db.Model):
                     Decimal("0.01"), rounding=ROUND_HALF_UP
                 )
             )
-        principal = Decimal(str(self.amount_requested or 0.0))
+        # FIXED: Use effective_principal (approved), NOT amount_requested
+        principal = Decimal(str(self.effective_principal))
         cycles = self.compounding_cycles
         if principal <= 0 or cycles <= 0:
             return float(principal.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
@@ -203,7 +222,6 @@ class Loan(db.Model):
     def total_repaid(self) -> float:
         # SOURCE OF TRUTH = loan_repayments, not loans.amount_repaid column
         if self.repayments:
-            # Use loaded repayments if available (dashboard already joined them)
             total = sum(float(r.amount or 0) for r in self.repayments)
         else:
             total = float(self.amount_repaid or 0.0)
@@ -213,7 +231,7 @@ class Loan(db.Model):
 
     @property
     def balance_remaining(self) -> float:
-        if self.status in ("Fully Paid", "Rejected"):
+        if self.status in ("Fully Paid", "Rejected", "Pending"):
             return 0.0
         remaining = Decimal(str(self.total_due)) - Decimal(str(self.total_repaid))
         return float(
@@ -233,7 +251,8 @@ class Loan(db.Model):
         income = Decimal(str(self.monthly_income or 0.0))
         if income <= 0:
             return 0.0
-        principal = Decimal(str(self.amount_requested or 0.0))
+        # FIXED: DTI uses effective_principal (approved if approved, else requested)
+        principal = Decimal(str(self.effective_principal))
         months = max(1, int(self.tenure_months or 1))
         monthly_rate = Decimal(str(self.interest_rate or 0.0)) / Decimal("100")
         month_1_installment = (principal / Decimal(months)) + (principal * monthly_rate)
@@ -279,6 +298,9 @@ class Loan(db.Model):
     def check_and_update_status(self, now: datetime | None = None) -> str:
         now = now or datetime.utcnow()
         if self.status == "Rejected":
+            return self.status
+        # Pending loans should NOT become Defaulted / Active
+        if self.status == "Pending":
             return self.status
         # FIX: Once Fully Paid, stay Fully Paid. Backfill date if missing.
         if self.status == "Fully Paid":
@@ -326,7 +348,6 @@ class Expense(db.Model):
 
     user = db.relationship("User", foreign_keys=[recorded_by])
 
-
 class FineFee(db.Model):
     __tablename__ = "fines_fees"
 
@@ -339,18 +360,15 @@ class FineFee(db.Model):
 
     user = db.relationship("User", foreign_keys=[user_id])
 
-
 # ==========================================
 # UNIVERSAL DELETE AUDIT EVENT LISTENER
 # ==========================================
-
 
 def model_to_dict(model_instance):
   return {
       column.name: getattr(model_instance, column.name)
       for column in model_instance.__table__.columns
   }
-
 
 def generic_audit_delete_listener(mapper, connection, target):
   # Skip auditing the AuditLog table itself if it ever gets deleted
@@ -389,7 +407,6 @@ def generic_audit_delete_listener(mapper, connection, target):
   )
 
   session.add(audit_entry)
-
 
 # CRITICAL FIX: propagate=True ensures this listens to ALL models inheriting from db.Model
 event.listen(
