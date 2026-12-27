@@ -15,6 +15,27 @@ migrate = Migrate()
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+    
+    @app.template_filter('compact_num')
+    def compact_num(value):
+        """1234 -> 1.2K, 1250000 -> 1.25M, 500 -> 500"""
+        try:
+            n = float(value or 0)
+        except (TypeError, ValueError):
+            return value
+        if abs(n) >= 1_000_000_000:
+            v = n / 1_000_000_000
+            return f"{v:.2f}B".rstrip('0').rstrip('.') + 'B' if v != int(v) else f"{int(v)}B"
+        if abs(n) >= 1_000_000:
+            v = n / 1_000_000
+            s = f"{v:.2f}".rstrip('0').rstrip('.')
+            return f"{s}M"
+        if abs(n) >= 1_000:
+            v = n / 1_000
+            s = f"{v:.1f}".rstrip('0').rstrip('.')
+            return f"{s}K"
+        # No decimals for whole UGX
+        return f"{int(n):,}" if n == int(n) else f"{n:,.2f}"
 
     # Initialize extensions
     db.init_app(app)
@@ -26,6 +47,8 @@ def create_app(config_class=Config):
     # Flask-Login configuration
     login_manager.login_view = 'auth.login'
     login_manager.login_message_category = 'info'
+    
+    
 
     # Register Blueprints
     from app.routes.dashboard import dashboard_bp
