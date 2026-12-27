@@ -11,6 +11,11 @@ SACCO{% endblock %} {% block content %}
         Submitted {{ loan.date_applied.strftime('%Y-%m-%d %H:%M') if
         loan.date_applied else 'N/A' }} · Status:
         <span class="badge bg-warning text-dark">{{ loan.status }}</span>
+        {% if loan.chair_recommendation %} · Chair:
+        <span class="badge bg-info text-dark"
+          >{{ loan.chair_recommendation }}</span
+        >
+        {% endif %}
       </small>
     </div>
     <a
@@ -19,6 +24,33 @@ SACCO{% endblock %} {% block content %}
     >
       <i class="bi bi-arrow-left me-1"></i> Back to Chair Dashboard
     </a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages
+  %}{% for cat, msg in messages %}
+  <div
+    class="alert alert-{{ 'danger' if cat in ('error','danger') else 'success' if cat=='success' else 'warning' if cat=='warning' else 'info' }} alert-dismissible fade show"
+  >
+    {{ msg }}<button
+      type="button"
+      class="btn-close"
+      data-bs-dismiss="alert"
+    ></button>
+  </div>
+  {% endfor %}{% endif %}{% endwith %}
+
+  <!-- FLOW BANNER -->
+  <div class="alert alert-info d-flex align-items-start gap-2 mb-4">
+    <i class="bi bi-info-circle-fill fs-5 mt-1"></i>
+    <div class="small">
+      <strong>Chair Role: Review &amp; Recommend Only.</strong><br />
+      Your recommendation guides Finance. Finance makes the final Approve /
+      Reject decision. Treasurer disburses after Finance approval.
+      <br /><strong>Flow:</strong> Member applies →
+      <strong>Chair Recommends</strong> →
+      <strong>Finance Approves / Rejects</strong> →
+      <strong>Treasurer Disburses</strong>
+    </div>
   </div>
 
   {% set dti_val = loan.dti_ratio if loan.dti_ratio is not none else 0 %}
@@ -46,27 +78,27 @@ SACCO{% endblock %} {% block content %}
             <div class="col-sm-4">
               <div class="p-3 rounded bg-light border">
                 <small class="text-muted d-block">Monthly Income</small>
-                <span class="fs-6 fw-bold">
-                  UGX {{ "{:,.2f}".format(loan.monthly_income | default(0)) }}
-                </span>
+                <span class="fs-6 fw-bold"
+                  >UGX {{ "{:,.2f}".format(loan.monthly_income | default(0))
+                  }}</span
+                >
               </div>
             </div>
             <div class="col-sm-4">
               <div class="p-3 rounded bg-light border">
                 <small class="text-muted d-block">Existing Monthly Debt</small>
-                <span class="fs-6 fw-bold">
-                  UGX {{ "{:,.2f}".format(loan.existing_monthly_debt |
-                  default(0)) }}
-                </span>
+                <span class="fs-6 fw-bold"
+                  >UGX {{ "{:,.2f}".format(loan.existing_monthly_debt |
+                  default(0)) }}</span
+                >
               </div>
             </div>
           </div>
-
           <div class="mt-3 small">
             {% if dti_val <= 35 %}
-            <span class="badge bg-success me-1">Healthy (≤ 35%)</span>
-            Applicant debt load is within comfortable committee guidelines. {%
-            elif dti_val <= 45 %}
+            <span class="badge bg-success me-1">Healthy (≤ 35%)</span> Applicant
+            debt load is within comfortable committee guidelines. {% elif
+            dti_val <= 45 %}
             <span class="badge bg-warning text-dark me-1"
               >Moderate Risk (36–45%)</span
             >
@@ -74,7 +106,7 @@ SACCO{% endblock %} {% block content %}
             %}
             <span class="badge bg-danger me-1">High Burden (&gt; 45%)</span>
             Elevated repayment pressure; document clear justification if
-            approving. {% endif %}
+            recommending approval. {% endif %}
           </div>
         </div>
       </div>
@@ -152,73 +184,195 @@ SACCO{% endblock %} {% block content %}
           </div>
         </div>
       </div>
+
+      <!-- Previous Recommendation (if any) -->
+      {% if loan.chair_recommendation %}
+      <div
+        class="card border-0 shadow-sm mt-4 border-start border-info border-3"
+      >
+        <div class="card-header bg-white fw-bold">
+          <i class="bi bi-chat-left-text me-2 text-info"></i>Previous Chair
+          Recommendation
+        </div>
+        <div class="card-body small">
+          <p class="mb-1">
+            <strong>Recommendation:</strong>
+            <span class="badge bg-info text-dark"
+              >{{ loan.chair_recommendation }}</span
+            >
+          </p>
+          <p class="mb-1">
+            <strong>Notes:</strong> {{ loan.chair_notes or '—' }}
+          </p>
+          <p class="mb-0 text-muted">
+            Reviewed: {{ loan.date_reviewed.strftime('%Y-%m-%d %H:%M') if
+            loan.date_reviewed else '—' }} · Status still:
+            <span class="badge bg-warning text-dark">{{ loan.status }}</span>
+          </p>
+        </div>
+      </div>
+      {% endif %}
     </div>
 
-    <!-- Right Column: Chairperson Review Notes, Recommendation & Decision -->
+    <!-- Right Column: Chairperson Review Notes, Recommendation -->
     <div class="col-lg-5">
       <div class="card border-0 shadow-sm">
         <div class="card-header bg-dark text-white fw-bold">
-          <i class="bi bi-pencil-square me-2"></i>Chairperson Committee Review &
-          Decision
+          <i class="bi bi-pencil-square me-2"></i>Chairperson Committee Review
+          &amp; Recommendation
         </div>
         <div class="card-body">
-          <form method="POST" id="chairDecisionForm">
+          <form
+            method="POST"
+            action="{{ url_for('chair.recommend_loan', loan_id=loan.id) }}"
+            id="chairDecisionForm"
+          >
             {% if csrf_token is defined %}
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             {% endif %}
 
             <div class="mb-3">
-              <label for="recommendation" class="form-label fw-semibold">
-                Committee Recommendation
-              </label>
+              <label for="recommendation" class="form-label fw-semibold"
+                >Committee Recommendation to Finance
+                <span class="text-danger">*</span></label
+              >
               <select
                 name="recommendation"
                 id="recommendation"
                 class="form-select"
+                required
               >
-                <option value="Approve as Requested">
-                  Approve as Requested
+                <option
+                  value=""
+                  disabled
+                  {%
+                  if
+                  not
+                  loan.chair_recommendation
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  Choose recommendation...
                 </option>
-                <option value="Approve with Monitoring">
-                  Approve with Monitoring
+                <option
+                  value="Approve as Requested"
+                  {%
+                  if
+                  loan.chair_recommendation=="Approve as Requested"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  ✅ Approve as Requested
                 </option>
-                <option value="Defer / Request More Info">
-                  Defer / Request More Info
+                <option
+                  value="Approve with Reduced Amount"
+                  {%
+                  if
+                  loan.chair_recommendation=="Approve with Reduced Amount"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  ✅ Approve with Reduced Amount
                 </option>
-                <option value="Decline Due to DTI / Risk">
-                  Decline Due to DTI / Risk
+                <option
+                  value="Approve with Conditions"
+                  {%
+                  if
+                  loan.chair_recommendation=="Approve with Conditions"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  ✅ Approve with Conditions
+                </option>
+                <option
+                  value="Approve with Monitoring"
+                  {%
+                  if
+                  loan.chair_recommendation=="Approve with Monitoring"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  ✅ Approve with Monitoring
+                </option>
+                <option
+                  value="Defer - Needs More Review"
+                  {%
+                  if
+                  loan.chair_recommendation=="Defer - Needs More Review"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  ⏸️ Defer - Needs More Review
+                </option>
+                <option
+                  value="Defer / Request More Info"
+                  {%
+                  if
+                  loan.chair_recommendation=="Defer / Request More Info"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  ⏸️ Defer / Request More Info
+                </option>
+                <option
+                  value="Decline Due to DTI / Risk"
+                  {%
+                  if
+                  loan.chair_recommendation=="Decline Due to DTI / Risk"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  ❌ Decline Due to DTI / Risk
                 </option>
               </select>
+              <div class="form-text">
+                This is a recommendation only — Finance makes the final
+                decision.
+              </div>
             </div>
 
             <div class="mb-4">
-              <label for="chairNotes" class="form-label fw-semibold">
-                Chairperson Review Notes & Observations
-              </label>
+              <label for="chairNotes" class="form-label fw-semibold"
+                >Chairperson Review Notes &amp; Observations
+                <span class="text-danger">*</span></label
+              >
               <textarea
                 name="chair_notes"
                 id="chairNotes"
                 rows="5"
                 class="form-control"
-                placeholder="Write notes on the applicant's DTI level, repayment capacity, guarantor reliability, or committee remarks..."
-              ></textarea>
+                placeholder="Write notes on the applicant's DTI level, repayment capacity, guarantor reliability, or committee remarks... Finance will use this to make a guided decision."
+                required
+              >
+{{ loan.chair_notes or '' }}</textarea
+              >
+            </div>
+
+            <div class="alert alert-warning small">
+              <i class="bi bi-lock-fill"></i> Saving will
+              <strong>NOT</strong> approve or reject this loan. Status will stay
+              <strong>Pending</strong> for Finance.
             </div>
 
             <div class="d-grid gap-2">
-              <button
-                type="submit"
-                formaction="{{ url_for('chair.approve_loan', loan_id=loan.id) }}"
-                class="btn btn-success fw-bold py-2"
-              >
-                <i class="bi bi-check-lg me-1"></i> Accept & Approve Loan
+              <button type="submit" class="btn btn-primary fw-bold py-2">
+                <i class="bi bi-check-lg me-1"></i> {% if
+                loan.chair_recommendation %}Update Recommendation{% else %}Save
+                Recommendation{% endif %}
               </button>
-              <button
-                type="submit"
-                formaction="{{ url_for('chair.reject_loan', loan_id=loan.id) }}"
-                class="btn btn-danger fw-bold py-2"
+              <a
+                href="{{ url_for('chair.dashboard') }}"
+                class="btn btn-light border fw-semibold py-2"
+                >Cancel / Back to Dashboard</a
               >
-                <i class="bi bi-x-lg me-1"></i> Decline Application
-              </button>
             </div>
           </form>
         </div>

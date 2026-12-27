@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
-from app.models import User, Loan, Savings, LoanRepayment
+from app.models import User, Loan, Savings
 from app import db
 from datetime import datetime
 from sqlalchemy.orm import joinedload
@@ -19,7 +19,6 @@ def dashboard():
     if not _finance_only():
         return redirect(url_for('dashboard.index'))
 
-    # --- LOANS: all, newest first, with member + repayments (read-only) ---
     all_loans = Loan.query.options(
         joinedload(Loan.repayments),
         joinedload(Loan.user)
@@ -28,22 +27,27 @@ def dashboard():
     for loan in all_loans:
         reps = list(loan.repayments or [])
         loan.total_repaid_calc = round(sum(float(r.amount or 0) for r in reps), 2)
-        # total_due / balance now use approved_amount via model property
         loan.total_due_calc = loan.total_due
         loan.balance_calc = loan.balance_remaining
 
     pending_loans = [l for l in all_loans if l.status == 'Pending']
-    approved_loans = [l for l in all_loans if l.status in ('Approved', 'Active')]
+    approved_loans = [l for l in all_loans if l.status in ('Approved', 'Active', 'Fully Paid', 'Defaulted')]
     rejected_loans = [l for l in all_loans if l.status == 'Rejected']
 
-    # --- SAVINGS LEDGER: all members, read-only ---
     all_savings = Savings.query.options(joinedload(Savings.user)).order_by(Savings.date_recorded.desc()).limit(500).all()
     total_savings_all = sum(float(s.amount or 0) for s in Savings.query.all())
+
+    # FIX: Disbursed = Total Amount of Loans (approved principal actually given out)
+    # = sum approved_amount for all loans that were ever approved
+    total_disbursed = sum(float(l.approved_amount or 0) for l in all_loans if l.status in ('Approved', 'Active', 'Fully Paid', 'Defaulted'))
+
+    # FIX: Outstanding = Unpaid Balance (what members still owe)
+    total_outstanding = sum(float(l.balance_calc or 0) for l in all_loans)
+
     total_loans_due_all = sum(float(l.total_due_calc or 0) for l in all_loans)
     total_loans_repaid_all = sum(float(l.total_repaid_calc or 0) for l in all_loans)
-    total_loans_balance_all = sum(float(l.balance_calc or 0) for l in all_loans)
+    total_loans_balance_all = total_outstanding
 
-    # --- MEMBERS summary (read-only) ---
     members = User.query.filter_by(role='member').order_by(User.fname.asc()).all()
     member_stats = []
     for m in members:
@@ -66,9 +70,12 @@ def dashboard():
         all_savings=all_savings,
         member_stats=member_stats,
         total_savings_all=total_savings_all,
+        total_disbursed=total_disbursed,
+        total_outstanding=total_outstanding,
         total_loans_due_all=total_loans_due_all,
         total_loans_repaid_all=total_loans_repaid_all,
         total_loans_balance_all=total_loans_balance_all,
+        total_members=len(members),
     )
 
 @finance_bp.route('/loan/<int:loan_id>/approve', methods=['POST'])
@@ -76,34 +83,36 @@ def dashboard():
 def approve_loan(loan_id):
     if not _finance_only():
         return redirect(url_for('dashboard.index'))
-
     loan = Loan.query.get_or_404(loan_id)
     if loan.status != 'Pending':
         flash(f'Loan #{loan.id} is already {loan.status}. Cannot approve again.', 'warning')
         return redirect(url_for('finance.dashboard'))
-
     try:
         approved_amount = float(request.form.get('approved_amount', 0))
     except (TypeError, ValueError):
         approved_amount = 0
-
-    # RULE: Finance can approve LESS, never MORE than requested
     if approved_amount < 50000:
         flash('Approved amount must be at least UGX 50,000.', 'danger')
         return redirect(url_for('finance.dashboard'))
     if approved_amount > float(loan.amount_requested or 0):
-        flash(f'Cannot approve more than requested (UGX {loan.amount_requested:,.0f}). Approve less or equal.', 'danger')
+        flash(f'Cannot approve more than requested (UGX {loan.amount_requested:,.0f}).', 'danger')
         return redirect(url_for('finance.dashboard'))
+
+    # Recommendation + Reason from Finance
+    recommendation = (request.form.get('recommendation') or 'Approve').strip()
+    reason = (request.form.get('approval_reason') or '').strip()
 
     loan.approved_amount = approved_amount
     loan.approved_by_id = current_user.id
     loan.status = 'Approved'
     loan.date_approved = datetime.utcnow()
     loan.rejection_reason = None
-    # total_due auto-recalculates from approved_amount via model property
+    # Store Finance recommendation in chair_* fields (already in your Loan model)
+    loan.chair_recommendation = recommendation
+    loan.chair_notes = reason
+    loan.date_reviewed = datetime.utcnow()
     db.session.commit()
-
-    flash(f'Loan #{loan.id} APPROVED for UGX {approved_amount:,.0f} (requested UGX {loan.amount_requested:,.0f}). Total Due: UGX {loan.total_due:,.0f}.', 'success')
+    flash(f'Loan #{loan.id} APPROVED for UGX {approved_amount:,.0f}. Total Due: UGX {loan.total_due:,.0f}. Recommendation: {recommendation}', 'success')
     return redirect(url_for('finance.dashboard'))
 
 @finance_bp.route('/loan/<int:loan_id>/reject', methods=['POST'])
@@ -111,18 +120,20 @@ def approve_loan(loan_id):
 def reject_loan(loan_id):
     if not _finance_only():
         return redirect(url_for('dashboard.index'))
-
     loan = Loan.query.get_or_404(loan_id)
     if loan.status != 'Pending':
         flash(f'Loan #{loan.id} is already {loan.status}.', 'warning')
         return redirect(url_for('finance.dashboard'))
-
     reason = (request.form.get('rejection_reason') or '').strip() or 'Rejected by Finance'
+    recommendation = (request.form.get('recommendation') or 'Reject').strip()
+
     loan.status = 'Rejected'
     loan.approved_amount = 0
     loan.rejection_reason = reason
     loan.date_approved = None
+    loan.chair_recommendation = recommendation
+    loan.chair_notes = reason
+    loan.date_reviewed = datetime.utcnow()
     db.session.commit()
-
     flash(f'Loan #{loan.id} REJECTED. Reason: {reason}', 'danger')
     return redirect(url_for('finance.dashboard'))

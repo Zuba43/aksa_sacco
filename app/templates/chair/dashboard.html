@@ -6,17 +6,15 @@ endblock %} {% block extra_head %}
 />
 {% endblock %} {% block content %}
 <style>
-  .chair-dashboard-wrapper {
+  .chair-wrapper {
     padding-bottom: 6.5rem;
   }
-
-  .chair-savings-hero {
+  .chair-hero {
     background: linear-gradient(135deg, #6b5ce7 0%, #5848d6 55%, #4938c4 100%);
-    color: #ffffff;
+    color: #fff;
     border-radius: 22px;
     box-shadow: 0 12px 28px rgba(73, 56, 196, 0.25);
   }
-
   .chair-avatar-ring {
     width: 54px;
     height: 54px;
@@ -26,49 +24,38 @@ endblock %} {% block extra_head %}
     background: rgba(255, 255, 255, 0.16);
     flex-shrink: 0;
   }
-
   .chair-hero-icon-btn {
     width: 40px;
     height: 40px;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.25);
     background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
+    color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s ease;
     text-decoration: none;
   }
-
   .chair-hero-icon-btn:hover {
     background: rgba(255, 255, 255, 0.26);
-    color: #ffffff;
+    color: #fff;
   }
-
   .chair-eye-btn {
     border: 0;
     background: transparent;
     color: rgba(255, 255, 255, 0.85);
     padding: 2px 6px;
-    line-height: 1;
     cursor: pointer;
   }
-
-  .chair-eye-btn:hover {
-    color: #ffffff;
-  }
-
   .chair-quick-tile {
     border: 1px solid rgba(255, 255, 255, 0.22);
     background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
+    color: #fff;
     border-radius: 14px;
     padding: 12px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 6px;
     font-weight: 600;
     font-size: 0.88rem;
@@ -77,22 +64,71 @@ endblock %} {% block extra_head %}
       background 0.15s ease,
       transform 0.15s ease;
   }
-
   .chair-quick-tile:hover {
     background: rgba(255, 255, 255, 0.24);
-    color: #ffffff;
+    color: #fff;
     transform: translateY(-1px);
   }
-
   .chair-quick-tile i {
     font-size: 1.15rem;
   }
-
+  /* KPI CARDS - GRID ON SMALL DEVICES */
+  .chair-stat-card {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    padding: 1.1rem 1.2rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    height: 100%;
+  }
+  .chair-stat-card .stat-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: #64748b;
+    line-height: 1.3;
+  }
+  .chair-stat-card .stat-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.1;
+    margin-top: 4px;
+  }
+  .chair-stat-card .stat-sub {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    line-height: 1.3;
+  }
+  .chair-stat-card .stat-icon {
+    font-size: 1.6rem;
+    color: #6b5ce7;
+    opacity: 0.9;
+    flex-shrink: 0;
+  }
+  @media (max-width: 576px) {
+    .chair-stat-card {
+      padding: 0.85rem 0.9rem;
+      border-radius: 14px;
+    }
+    .chair-stat-card .stat-label {
+      font-size: 0.62rem;
+    }
+    .chair-stat-card .stat-value {
+      font-size: 1.35rem;
+    }
+    .chair-stat-card .stat-sub {
+      font-size: 0.72rem;
+    }
+    .chair-stat-card .stat-icon {
+      font-size: 1.35rem;
+    }
+  }
   body.aksa-dark-theme {
     background-color: #11131a !important;
     color: #f1f5f9;
   }
-
   body.aksa-dark-theme .card,
   body.aksa-dark-theme .card-header,
   body.aksa-dark-theme .list-group-item,
@@ -102,11 +138,9 @@ endblock %} {% block extra_head %}
     color: #f1f5f9 !important;
     border-color: rgba(255, 255, 255, 0.08) !important;
   }
-
   body.aksa-dark-theme .table {
     color: #f1f5f9;
   }
-
   body.aksa-dark-theme .table-light,
   body.aksa-dark-theme .bg-light,
   body.aksa-dark-theme .modal-footer {
@@ -114,22 +148,30 @@ endblock %} {% block extra_head %}
     color: #e2e8f0 !important;
     border-color: rgba(255, 255, 255, 0.08) !important;
   }
-
   body.aksa-dark-theme .text-dark {
     color: #f1f5f9 !important;
   }
-
   body.aksa-dark-theme .text-muted {
     color: #94a3b8 !important;
   }
-
   body.aksa-dark-theme .form-control,
-  body.aksa-dark-theme .form-select {
+  body.aksa-dark-theme .form-select,
+  body.aksa-dark-theme textarea {
     background-color: #252836;
     color: #f8fafc;
     border-color: rgba(255, 255, 255, 0.14);
   }
-
+  body.aksa-dark-theme .chair-stat-card {
+    background: #1b1d26 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none;
+  }
+  body.aksa-dark-theme .chair-stat-card .stat-value {
+    color: #f1f5f9 !important;
+  }
+  body.aksa-dark-theme .chair-stat-card .stat-label {
+    color: #94a3b8 !important;
+  }
   .floating-pill-dock {
     position: fixed;
     left: 50%;
@@ -146,7 +188,6 @@ endblock %} {% block extra_head %}
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     max-width: calc(100vw - 24px);
   }
-
   .floating-pill-btn {
     border: 0;
     background: transparent;
@@ -155,95 +196,81 @@ endblock %} {% block extra_head %}
     padding: 10px 15px;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     gap: 8px;
     font-weight: 600;
     font-size: 0.92rem;
-    line-height: 1;
     cursor: pointer;
-    transition: all 0.18s ease;
     white-space: nowrap;
   }
-
   .floating-pill-btn i {
     font-size: 1.15rem;
   }
-
   .floating-pill-btn .pill-label {
     display: none;
   }
-
   .floating-pill-btn:hover {
-    color: #ffffff;
+    color: #fff;
     background: rgba(255, 255, 255, 0.08);
   }
-
   .floating-pill-btn.active {
-    background: #ffffff;
+    background: #fff;
     color: #11131a;
     padding: 11px 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
   }
-
   .floating-pill-btn.active .pill-label {
     display: inline;
   }
-
-  @media (max-width: 400px) {
-    .floating-pill-dock {
-      padding: 7px 9px;
-      gap: 4px;
-    }
-    .floating-pill-btn {
-      padding: 9px 11px;
-    }
-    .floating-pill-btn.active {
-      padding: 10px 15px;
-    }
-  }
 </style>
 
+{% set avatar_file = current_user.passport_photo if current_user.passport_photo
+is defined and current_user.passport_photo else (current_user.profile_pic if
+current_user.profile_pic is defined and current_user.profile_pic else none) %}
 {% set user_savings_val = current_user_savings|default(0.0)|float %} {% set
-est_dividend_val = user_savings_val * 0.05 %} {% set avatar_file =
-current_user.profile_pic if current_user.profile_pic is defined and
-current_user.profile_pic else (current_user.avatar if current_user.avatar is
-defined and current_user.avatar else none) %}
+est_dividend_val = user_savings_val * 0.05 %}
 
-<div class="container-fluid py-4 px-3 px-md-4 chair-dashboard-wrapper">
+<div class="container-fluid py-4 px-3 px-md-4 chair-wrapper">
   <div class="row justify-content-center">
     <div class="col-12 col-xl-11">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if
+      messages %}{% for cat, msg in messages %}
+      <div
+        class="alert alert-{{ 'danger' if cat in ('error','danger') else 'success' if cat=='success' else 'warning' if cat=='warning' else 'info' }} alert-dismissible fade show rounded-3"
+      >
+        {{ msg }}<button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      {% endfor %}{% endif %}{% endwith %}
+
       <div
         class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4"
       >
         <div>
-          <h3 class="fw-bold mb-1 fs-4 fs-md-3">
-            <i class="bi bi-award text-primary me-2"></i>Executive Portal
+          <h3 class="fw-bold mb-1 fs-4">
+            <i class="bi bi-person-badge text-primary me-2"></i>Chairman Desk
+            <span class="badge bg-dark ms-1">Executive Oversight</span>
           </h3>
           <p class="text-muted small mb-0">
-            Executive SACCO governance, high-level loan approvals, role
-            management, and institutional oversight.
+            You <strong>review &amp; recommend</strong> loans. You do
+            <strong>NOT</strong> directly approve / reject. Finance makes the
+            final guided decision.
           </p>
         </div>
       </div>
 
-      <!-- Profile & Account Savings Summary Card -->
-      <div
-        class="chair-savings-hero p-4 mb-4"
-        data-aos="fade-up"
-        data-aos-duration="600"
-      >
+      <!-- HERO - NO WHITE CARD ANYMORE -->
+      <div class="chair-hero p-4 mb-4" data-aos="fade-up">
         <div
           class="d-flex justify-content-between align-items-center gap-3 mb-3"
         >
           <div class="d-flex align-items-center gap-3">
             <div class="chair-avatar-ring">
-              {% if avatar_file %}
-              <img
+              {% if avatar_file %}<img
                 src="{{ url_for('static', filename='uploads/kyc/' ~ avatar_file.lstrip('/')) }}"
-                alt="Profile Picture"
                 class="w-100 h-100 object-fit-cover"
-              />
-              {% else %}
+              />{% else %}
               <div
                 class="w-100 h-100 d-flex align-items-center justify-content-center fw-bold fs-5 text-white"
               >
@@ -257,9 +284,9 @@ defined and current_user.avatar else none) %}
               <div class="fw-bold fs-5 lh-sm">
                 {{ current_user.fname }} {{ current_user.lname }} &#128075;
               </div>
+              <small class="text-white-50">Chairman · Also a Member</small>
             </div>
           </div>
-
           <div class="d-flex align-items-center gap-2">
             <button
               type="button"
@@ -281,42 +308,42 @@ defined and current_user.avatar else none) %}
               href="{{ url_for('auth.logout') }}"
               class="chair-hero-icon-btn"
               title="Sign Out"
-            >
-              <i class="bi bi-box-arrow-right"></i>
-            </a>
+              ><i class="bi bi-box-arrow-right"></i
+            ></a>
           </div>
         </div>
 
         <div class="mb-3">
-          <div class="small text-white-50 mb-1">Total Accumulated Savings</div>
+          <div class="small text-white-50 mb-1">
+            My Total Accumulated Savings (as Member)
+          </div>
           <div class="d-flex align-items-center gap-2">
             <span
               class="fs-2 fw-bold"
-              id="chairSavingsSummaryAmount"
+              id="chairSavingsAmount"
               data-raw-savings="UGX {{ '{:,.2f}'.format(user_savings_val) }}"
+              >UGX {{ "{:,.2f}".format(user_savings_val) }}</span
             >
-              UGX {{ "{:,.2f}".format(user_savings_val) }}
-            </span>
             <button
               type="button"
               class="chair-eye-btn"
-              id="chairToggleSavingsEye"
+              id="chairToggleEye"
               title="Toggle savings visibility"
             >
-              <i class="bi bi-eye-slash fs-5" id="chairSavingsEyeIcon"></i>
+              <i class="bi bi-eye-slash fs-5" id="chairEyeIcon"></i>
             </button>
           </div>
           <div class="small text-white-75 mt-1">
             Est. Dividend &amp; Projected Profits (5%):
             <strong
-              id="chairDividendSummaryAmount"
+              id="chairDividendAmount"
               data-raw-dividend="UGX {{ '{:,.2f}'.format(est_dividend_val) }}"
+              >UGX {{ "{:,.2f}".format(est_dividend_val) }}</strong
             >
-              UGX {{ "{:,.2f}".format(est_dividend_val) }}
-            </strong>
           </div>
         </div>
 
+        <!-- DEPOSIT / LOAN / REPAY / MORE -->
         <div class="row g-2 text-center">
           <div class="col-3">
             <button
@@ -325,18 +352,15 @@ defined and current_user.avatar else none) %}
               data-bs-toggle="modal"
               data-bs-target="#saveFridayModal"
             >
-              <i class="bi bi-arrow-up-right"></i>
-              <span>Save</span>
+              <i class="bi bi-arrow-up-right"></i><span>Deposit</span>
             </button>
           </div>
           <div class="col-3">
             <a
               href="{{ url_for('loans.apply_loan', source='chair') }}"
               class="chair-quick-tile w-100 text-decoration-none"
+              ><i class="bi bi-cash-stack"></i><span>Loan</span></a
             >
-              <i class="bi bi-cash-stack"></i>
-              <span>Loan</span>
-            </a>
           </div>
           <div class="col-3">
             <button
@@ -345,8 +369,7 @@ defined and current_user.avatar else none) %}
               data-bs-toggle="modal"
               data-bs-target="#repayLoanModal"
             >
-              <i class="bi bi-plus-lg"></i>
-              <span>Repay</span>
+              <i class="bi bi-plus-lg"></i><span>Repayment</span>
             </button>
           </div>
           <div class="col-3">
@@ -356,92 +379,68 @@ defined and current_user.avatar else none) %}
               data-bs-toggle="modal"
               data-bs-target="#chairQuickMenuModal"
             >
-              <i class="bi bi-three-dots"></i>
-              <span>More</span>
+              <i class="bi bi-three-dots"></i><span>More</span>
             </button>
           </div>
         </div>
+        <!-- REMOVED: white Flow alert card that was here -->
       </div>
 
-      <!-- KPI Cards -->
-      <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-xl-3">
-          <div
-            class="card border-0 shadow-sm rounded-3 bg-primary text-white p-3 h-100"
-            data-aos="fade-up"
-            data-aos-delay="0"
-          >
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <div class="small text-white-50 text-uppercase fw-bold">
-                  Active Members
+      <!-- KPI CARDS - NOW GRID 2x2 ON SMALL DEVICES -->
+      <div class="row row-cols-2 row-cols-md-2 row-cols-xl-4 g-2 g-md-3 mb-4">
+        <div class="col">
+          <div class="chair-stat-card" data-aos="fade-up">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
+                <div class="stat-label">Total Members</div>
+                <div class="stat-value">{{ total_members|default(0) }}</div>
+                <div class="stat-sub">
+                  {{ pending_activations|default(0) }} Pending Activation
                 </div>
-                <div class="fs-3 fw-bold">{{ total_members|default(0) }}</div>
               </div>
-              <i class="bi bi-people fs-1 opacity-50"></i>
+              <i class="bi bi-people stat-icon"></i>
             </div>
           </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
-          <div
-            class="card border-0 shadow-sm rounded-3 bg-warning text-dark p-3 h-100"
-            data-aos="fade-up"
-            data-aos-delay="80"
-          >
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <div class="small text-dark-50 text-uppercase fw-bold">
-                  Pending Approvals
-                </div>
-                <div class="fs-3 fw-bold">
-                  {{ pending_loans|length if pending_loans else 0 }}
-                </div>
+        <div class="col">
+          <div class="chair-stat-card" data-aos="fade-up" data-aos-delay="80">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
+                <div class="stat-label">Pending Loans to Review</div>
+                <div class="stat-value">{{ pending_loans|length }}</div>
+                <div class="stat-sub">Awaiting your recommendation</div>
               </div>
-              <i class="bi bi-hourglass-split fs-1 opacity-50"></i>
+              <i class="bi bi-hourglass-split stat-icon"></i>
             </div>
           </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
-          <div
-            class="card border-0 shadow-sm rounded-3 bg-success text-white p-3 h-100"
-            data-aos="fade-up"
-            data-aos-delay="160"
-          >
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <div class="small text-white-50 text-uppercase fw-bold">
-                  Approved Loans
-                </div>
-                <div class="fs-3 fw-bold">
-                  {{ approved_loans|length if approved_loans else 0 }}
-                </div>
+        <div class="col">
+          <div class="chair-stat-card" data-aos="fade-up" data-aos-delay="160">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
+                <div class="stat-label">Approved / Active Loans</div>
+                <div class="stat-value">{{ approved_loans|length }}</div>
+                <div class="stat-sub">Approved by Finance</div>
               </div>
-              <i class="bi bi-cash-stack fs-1 opacity-50"></i>
+              <i class="bi bi-check-circle stat-icon"></i>
             </div>
           </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
-          <div
-            class="card border-0 shadow-sm rounded-3 bg-danger text-white p-3 h-100"
-            data-aos="fade-up"
-            data-aos-delay="240"
-          >
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <div class="small text-white-50 text-uppercase fw-bold">
-                  Pending Reg. Requests
-                </div>
-                <div class="fs-3 fw-bold">
-                  {{ pending_activations|default(0) }}
-                </div>
+        <div class="col">
+          <div class="chair-stat-card" data-aos="fade-up" data-aos-delay="240">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
+                <div class="stat-label">Active / Defaulted</div>
+                <div class="stat-value">{{ active_defaulters|length }}</div>
+                <div class="stat-sub">Portfolio at risk</div>
               </div>
-              <i class="bi bi-person-exclamation fs-1 opacity-50"></i>
+              <i class="bi bi-exclamation-triangle stat-icon"></i>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
+      <!-- TABS -->
       <ul
         class="nav nav-pills nav-fill mb-4 bg-white p-2 rounded-3 shadow-sm border gap-2"
         id="chairTab"
@@ -450,61 +449,57 @@ defined and current_user.avatar else none) %}
         <li class="nav-item">
           <button
             class="nav-link active fw-semibold btn-sm"
-            id="loans-tab"
             data-bs-toggle="tab"
-            data-bs-target="#loans"
+            data-bs-target="#review"
             type="button"
           >
-            <i class="bi bi-file-earmark-check me-1"></i> Loan Application
-            Reviews ({{ pending_loans|length if pending_loans else 0 }})
-          </button>
-        </li>
-        <li class="nav-item">
-          <button
-            class="nav-link fw-semibold btn-sm text-dark"
-            id="defaulters-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#defaulters"
-            type="button"
-          >
-            <i class="bi bi-exclamation-triangle me-1"></i> Loan Portfolio
-            Oversight ({{ active_defaulters|length if active_defaulters else 0
+            <i class="bi bi-eye me-1"></i> Review Loans ({{ pending_loans|length
             }})
           </button>
         </li>
         <li class="nav-item">
           <button
             class="nav-link fw-semibold btn-sm text-dark"
-            id="roles-tab"
             data-bs-toggle="tab"
             data-bs-target="#roles"
             type="button"
           >
-            <i class="bi bi-shield-person me-1"></i> Role Management
+            <i class="bi bi-people me-1"></i> Role Management
           </button>
         </li>
         <li class="nav-item">
           <button
             class="nav-link fw-semibold btn-sm text-dark"
-            id="minutes-tab"
             data-bs-toggle="tab"
             data-bs-target="#minutes"
             type="button"
           >
-            <i class="bi bi-journal-text me-1"></i> Board Minutes Audit
+            <i class="bi bi-journal-text me-1"></i> Minutes
+          </button>
+        </li>
+        <li class="nav-item">
+          <button
+            class="nav-link fw-semibold btn-sm text-dark"
+            data-bs-toggle="tab"
+            data-bs-target="#my-account"
+            type="button"
+          >
+            <i class="bi bi-wallet2 me-1"></i> My Account
           </button>
         </li>
       </ul>
 
-      <!-- Tab Content -->
-      <div class="tab-content" id="chairTabContent">
-        <!-- Tab 1: Executive Loan Approvals -->
-        <div class="tab-pane fade show active" id="loans" role="tabpanel">
-          <div class="card border-0 shadow-sm rounded-3" data-aos="fade-up">
-            <div class="card-header bg-white py-3 border-0">
-              <h5 class="fw-bold mb-0">
-                Loan Requests Awaiting Executive Approval
-              </h5>
+      <div class="tab-content">
+        <!-- REVIEW TAB - RECOMMEND ONLY -->
+        <div class="tab-pane fade show active" id="review">
+          <div class="card border-0 shadow-sm rounded-3">
+            <div
+              class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center"
+            >
+              <h5 class="fw-bold mb-0">Loans Awaiting Chair Recommendation</h5>
+              <span class="badge bg-warning text-dark"
+                >{{ pending_loans|length }} Pending</span
+              >
             </div>
             <div class="card-body p-0">
               {% if pending_loans %}
@@ -512,97 +507,75 @@ defined and current_user.avatar else none) %}
                 <table class="table table-hover align-middle mb-0">
                   <thead class="table-light">
                     <tr>
-                      <th>Applicant</th>
-                      <th>Amount Requested</th>
-                      <th>Interest Rate</th>
-                      <th>Duration / Term</th>
-                      <th>Submitted Date</th>
-                      <th>Executive Action</th>
+                      <th class="ps-3">Member</th>
+                      <th>Requested</th>
+                      <th>Type / Purpose</th>
+                      <th>DTI / Income</th>
+                      <th>Your Recommendation</th>
+                      <th class="text-end pe-3">Action</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {% for loan in pending_loans %}
+                    {% for l in pending_loans %}
                     <tr>
-                      <td>
-                        <a
-                          href="{{ url_for('chair.review_loan', loan_id=loan.id) }}"
-                          class="fw-bold text-decoration-none d-block"
-                        >
-                          {{ loan.user.fname }} {{ loan.user.lname }}
-                        </a>
-                        <small class="text-muted">
-                          @{{ loan.user.username }} | {{ loan.user.phone }} {%
-                          if loan.dti_ratio is not none %} ·
-                          <strong
-                            class="{{ 'text-danger' if loan.dti_ratio > 45 else 'text-warning' if loan.dti_ratio > 35 else 'text-success' }}"
-                            >DTI {{ "{:.1f}".format(loan.dti_ratio) }}%</strong
-                          >
-                          {% endif %}
-                        </small>
-                      </td>
-                      <td class="fw-bold text-primary">
-                        UGX {{ "{:,.2f}".format(loan.amount_requested) }}
-                      </td>
-                      <td>{{ loan.interest_rate }}%</td>
-                      <td>
-                        {{ loan.tenure_months if loan.tenure_months else
-                        (loan.duration_months if loan.duration_months else '3')
-                        }} Months
-                      </td>
-                      <td>
-                        <small class="text-muted">
-                          {% if loan.date_applied %} {{
-                          loan.date_applied.strftime('%Y-%m-%d') }} {% elif
-                          loan.created_at %} {{
-                          loan.created_at.strftime('%Y-%m-%d') }} {% else %} N/A
-                          {% endif %}
-                        </small>
-                      </td>
-                      <td>
-                        <div class="d-flex gap-1">
-                          <a
-                            href="{{ url_for('chair.review_loan', loan_id=loan.id) }}"
-                            class="btn btn-outline-primary btn-sm px-2"
-                            title="Review with Notes"
-                          >
-                            <i class="bi bi-pencil-square"></i>
-                          </a>
-                          <form
-                            method="POST"
-                            action="{{ url_for('chair.approve_loan', loan_id=loan.id) }}"
-                          >
-                            <input
-                              type="hidden"
-                              name="csrf_token"
-                              value="{{ csrf_token() }}"
-                            />
-                            <button
-                              type="submit"
-                              class="btn btn-success btn-sm px-3"
-                            >
-                              <i class="bi bi-check-lg me-1"></i> Approve
-                            </button>
-                          </form>
-                          <form
-                            method="POST"
-                            action="{{ url_for('chair.reject_loan', loan_id=loan.id) }}"
-                            onsubmit="
-                              return confirm('Reject this loan application?');
-                            "
-                          >
-                            <input
-                              type="hidden"
-                              name="csrf_token"
-                              value="{{ csrf_token() }}"
-                            />
-                            <button
-                              type="submit"
-                              class="btn btn-danger btn-sm px-3"
-                            >
-                              <i class="bi bi-x-lg me-1"></i> Reject
-                            </button>
-                          </form>
+                      <td class="ps-3">
+                        <div class="fw-bold">
+                          {{ l.user.fname }} {{ l.user.lname }}
                         </div>
+                        <small class="text-muted"
+                          >{{ l.user.phone }} · #{{ l.id }} · {{
+                          l.date_applied.strftime('%d %b %Y') if l.date_applied
+                          else '-' }}</small
+                        >
+                      </td>
+                      <td class="fw-bold">
+                        UGX {{ "{:,.0f}".format(l.amount_requested or 0) }}
+                      </td>
+                      <td>
+                        <span class="badge bg-secondary">{{ l.loan_type }}</span
+                        ><br /><small class="text-muted"
+                          >{{ l.purpose or '-' }}</small
+                        ><br /><small class="text-muted"
+                          >Guarantor: {{ l.guarantor_name }} ({{
+                          l.guarantor_phone }})</small
+                        >
+                      </td>
+                      <td>
+                        <span
+                          class="badge {% if (l.dti_ratio or 0) > 40 %}bg-danger{% elif (l.dti_ratio or 0) > 25 %}bg-warning text-dark{% else %}bg-success{% endif %}"
+                          >DTI {{ "{:.1f}".format(l.dti_ratio or 0) }}%</span
+                        ><br /><small class="text-muted"
+                          >Inc: UGX {{ "{:,.0f}".format(l.monthly_income or 0)
+                          }}</small
+                        >
+                      </td>
+                      <td>
+                        {% if l.chair_recommendation %}<span
+                          class="badge bg-info text-dark"
+                          >{{ l.chair_recommendation }}</span
+                        ><br /><small class="text-muted"
+                          >{{ l.chair_notes or '' }}</small
+                        ><br /><small class="text-muted"
+                          >Reviewed: {{ l.date_reviewed.strftime('%d %b %Y') if
+                          l.date_reviewed else '' }}</small
+                        >{% else %}<span class="badge bg-light text-dark border"
+                          >Not Yet Reviewed</span
+                        >{% endif %}
+                      </td>
+                      <td class="text-end pe-3">
+                        <a
+                          href="{{ url_for('chair.review_loan', loan_id=l.id) }}"
+                          class="btn btn-primary btn-sm px-3"
+                          >{% if l.chair_recommendation %}Update
+                          Recommendation{% else %}Review &amp; Recommend{% endif
+                          %}</a
+                        ><button
+                          class="btn btn-outline-secondary btn-sm ms-1"
+                          data-bs-toggle="modal"
+                          data-bs-target="#recommendModal{{ l.id }}"
+                        >
+                          Quick Recommend
+                        </button>
                       </td>
                     </tr>
                     {% endfor %}
@@ -611,171 +584,220 @@ defined and current_user.avatar else none) %}
               </div>
               {% else %}
               <div class="p-5 text-center text-muted">
-                <i class="bi bi-file-earmark-check fs-1 text-success"></i>
-                <p class="mt-2 mb-0">
-                  No loan applications pending executive review at this time.
-                </p>
+                <i class="bi bi-check-circle fs-1 text-success"></i>
+                <p class="mt-2 mb-0">No pending loans to review.</p>
               </div>
               {% endif %}
             </div>
           </div>
+          {% for l in pending_loans %}
+          <div class="modal fade" id="recommendModal{{ l.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                  <h5 class="modal-title fw-bold">
+                    Chair Review — Loan #{{ l.id }} · {{ l.user.fname }} {{
+                    l.user.lname }}
+                  </h5>
+                  <button
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal"
+                  ></button>
+                </div>
+                <form
+                  method="POST"
+                  action="{{ url_for('chair.recommend_loan', loan_id=l.id) }}"
+                >
+                  <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                  />
+                  <div class="modal-body">
+                    <div class="alert alert-light border small mb-3">
+                      <strong>Requested:</strong> UGX {{
+                      "{:,.0f}".format(l.amount_requested or 0) }} ·
+                      <strong>Type:</strong> {{ l.loan_type }} ·
+                      <strong>DTI:</strong> {{ "{:.1f}".format(l.dti_ratio or 0)
+                      }}% · <strong>Income:</strong> UGX {{
+                      "{:,.0f}".format(l.monthly_income or 0) }}<br /><strong
+                        >Purpose:</strong
+                      >
+                      {{ l.purpose or '-' }}<br /><strong>Guarantor:</strong> {{
+                      l.guarantor_name }} — {{ l.guarantor_phone }}
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label fw-semibold"
+                        >Your Recommendation to Finance
+                        <span class="text-danger">*</span></label
+                      ><select
+                        name="recommendation"
+                        class="form-select"
+                        required
+                      >
+                        <option
+                          value=""
+                          disabled
+                          {%
+                          if
+                          not
+                          l.chair_recommendation
+                          %}selected{%
+                          endif
+                          %}
+                        >
+                          Choose recommendation...
+                        </option>
+                        <option
+                          value="Approve as Requested"
+                          {%
+                          if
+                          l.chair_recommendation=="Approve as Requested"
+                          %}selected{%
+                          endif
+                          %}
+                        >
+                          ✅ Approve as Requested
+                        </option>
+                        <option
+                          value="Approve with Reduced Amount"
+                          {%
+                          if
+                          l.chair_recommendation=="Approve with Reduced Amount"
+                          %}selected{%
+                          endif
+                          %}
+                        >
+                          ✅ Approve with Reduced Amount
+                        </option>
+                        <option
+                          value="Approve with Conditions"
+                          {%
+                          if
+                          l.chair_recommendation=="Approve with Conditions"
+                          %}selected{%
+                          endif
+                          %}
+                        >
+                          ✅ Approve with Conditions
+                        </option>
+                        <option
+                          value="Defer - Needs More Review"
+                          {%
+                          if
+                          l.chair_recommendation=="Defer - Needs More Review"
+                          %}selected{%
+                          endif
+                          %}
+                        >
+                          ⏸️ Defer - Needs More Review
+                        </option>
+                        <option
+                          value="Decline Due to DTI / Risk"
+                          {%
+                          if
+                          l.chair_recommendation=="Decline Due to DTI / Risk"
+                          %}selected{%
+                          endif
+                          %}
+                        >
+                          ❌ Decline Due to DTI / Risk
+                        </option>
+                      </select>
+                      <div class="form-text">
+                        Recommendation only. Finance makes final decision.
+                      </div>
+                    </div>
+                    <div class="mb-0">
+                      <label class="form-label fw-semibold"
+                        >Chair Notes / Reason for Finance
+                        <span class="text-danger">*</span></label
+                      ><textarea
+                        name="chair_notes"
+                        class="form-control"
+                        rows="3"
+                        placeholder="e.g. Member has consistent savings, guarantor verified, DTI within limit."
+                        required
+                      >
+{{ l.chair_notes or '' }}</textarea
+                      >
+                    </div>
+                    <div class="alert alert-warning small mt-3 mb-0">
+                      <i class="bi bi-lock-fill"></i> Saving will
+                      <strong>NOT</strong> approve or reject. Status stays
+                      <strong>Pending</strong> for Finance.
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button
+                      type="button"
+                      class="btn btn-light"
+                      data-bs-dismiss="modal"
+                    >
+                      Cancel</button
+                    ><button type="submit" class="btn btn-primary fw-bold px-4">
+                      Save Recommendation
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
         </div>
 
-        <!-- Tab 2: Loan Portfolio & Active Defaulters Oversight -->
-        <div class="tab-pane fade" id="defaulters" role="tabpanel">
-          <div class="card border-0 shadow-sm rounded-3" data-aos="fade-up">
+        <!-- ROLES TAB -->
+        <div class="tab-pane fade" id="roles">
+          <div class="card border-0 shadow-sm rounded-3">
             <div class="card-header bg-white py-3 border-0">
-              <h5 class="fw-bold mb-0">Active Loans Portfolio Oversight</h5>
+              <h5 class="fw-bold mb-0">Role Management — All Members</h5>
             </div>
             <div class="card-body p-0">
-              {% if active_defaulters %}
               <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                   <thead class="table-light">
                     <tr>
-                      <th>Borrower</th>
-                      <th>Amount Issued</th>
-                      <th>Emergency Contacts (3 Persons)</th>
-                      <th>Status</th>
+                      <th class="ps-3">Member</th>
+                      <th>Current Role</th>
+                      <th>Active</th>
+                      <th class="text-end pe-3">Change Role</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {% for loan in active_defaulters %}
+                    {% for m in all_members %}
                     <tr>
-                      <td>
-                        <div class="fw-bold">
-                          {{ loan.user.fname }} {{ loan.user.lname }}
-                        </div>
-                        <small class="text-muted">{{ loan.user.phone }}</small>
-                      </td>
-                      <td class="fw-bold text-dark">
-                        UGX {{ "{:,.2f}".format(loan.amount_requested) }}
-                      </td>
-                      <td>
-                        <small class="d-block"
-                          >1. {{ loan.user.emergency_name_1|default('N/A') }}
-                          ({{ loan.user.emergency_relation_1|default('Contact
-                          1') }}): {{ loan.user.emergency_phone_1|default('N/A')
-                          }}</small
-                        >
-                        <small class="d-block"
-                          >2. {{ loan.user.emergency_name_2|default('N/A') }}
-                          ({{ loan.user.emergency_relation_2|default('Contact
-                          2') }}): {{ loan.user.emergency_phone_2|default('N/A')
-                          }}</small
-                        >
-                        <small class="d-block fw-bold text-primary"
-                          >3. NOK: {{
-                          loan.user.nok_name|default(loan.guarantor_name|default('Guarantor'))
-                          }} ({{ loan.user.nok_relation|default('Next of Kin')
-                          }}): {{
-                          loan.user.nok_phone|default(loan.guarantor_phone|default('N/A'))
-                          }}</small
+                      <td class="ps-3">
+                        {{ m.fname }} {{ m.lname }}<br /><small
+                          class="text-muted"
+                          >@{{ m.username }} · {{ m.phone }}</small
                         >
                       </td>
                       <td>
-                        <span class="badge bg-warning text-dark"
-                          >{{ loan.status }}</span
-                        >
-                      </td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
-              {% else %}
-              <div class="p-5 text-center text-muted">
-                <i class="bi bi-shield-check fs-1 text-success"></i>
-                <p class="mt-2 mb-0">No active loans logged in the system.</p>
-              </div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 3: Member Role Management -->
-        <div class="tab-pane fade" id="roles" role="tabpanel">
-          <div class="card border-0 shadow-sm rounded-3" data-aos="fade-up">
-            <div
-              class="card-header bg-white py-3 border-0 d-flex flex-wrap justify-content-between align-items-center gap-2"
-            >
-              <h5 class="fw-bold mb-0">
-                <i class="bi bi-shield-person text-primary me-2"></i>Executive
-                Role Management
-              </h5>
-              <input
-                type="text"
-                id="roleSearchInput"
-                class="form-control form-control-sm"
-                style="max-width: 260px"
-                placeholder="Search member by name..."
-                onkeyup="filterRoleMembers()"
-              />
-            </div>
-            <div class="card-body p-0">
-              <div class="table-responsive">
-                <table
-                  class="table table-hover align-middle mb-0"
-                  id="roleMembersTable"
-                >
-                  <thead class="table-light">
-                    <tr>
-                      <th>Member Name</th>
-                      <th>Contact Info</th>
-                      <th>Current System Role</th>
-                      <th class="text-end pe-4">Executive Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {% for m in all_members|default([]) %}
-                    <tr>
-                      <td>
-                        <div class="fw-bold">{{ m.fname }} {{ m.lname }}</div>
-                        <small class="text-muted">@{{ m.username }}</small>
+                        <span class="badge bg-primary">{{ m.role }}</span>
                       </td>
                       <td>
-                        <small class="d-block text-dark">{{ m.email }}</small>
-                        <small class="text-muted">{{ m.phone }}</small>
+                        {% if m.is_active_account %}<span
+                          class="badge bg-success"
+                          >Active</span
+                        >{% else %}<span class="badge bg-warning text-dark"
+                          >Pending</span
+                        >{% endif %}
                       </td>
-                      <td>
-                        {% if m.role == 'chair' %}
-                        <span class="badge bg-dark"
-                          ><i class="bi bi-award me-1"></i>Chairman</span
-                        >
-                        {% elif m.role in ['treasurer', 'finance'] %}
-                        <span class="badge bg-success"
-                          ><i class="bi bi-wallet2 me-1"></i>{{
-                          m.role|capitalize }}</span
-                        >
-                        {% elif m.role == 'secretary' %}
-                        <span class="badge bg-info text-dark"
-                          ><i class="bi bi-journal-text me-1"></i
-                          >Secretary</span
-                        >
-                        {% else %}
-                        <span class="badge bg-secondary"
-                          ><i class="bi bi-person me-1"></i>Member</span
-                        >
-                        {% endif %}
-                      </td>
-                      <td class="text-end pe-4">
-                        {% if m.id != current_user.id %}
+                      <td class="text-end pe-3">
                         <form
                           method="POST"
                           action="{{ url_for('chair.update_member_role') }}"
-                          class="d-inline-flex align-items-center gap-2"
+                          class="d-flex gap-1 justify-content-end"
                         >
                           <input
                             type="hidden"
                             name="csrf_token"
                             value="{{ csrf_token() }}"
-                          />
-                          <input
+                          /><input
                             type="hidden"
                             name="user_id"
                             value="{{ m.id }}"
-                          />
-                          <select
+                          /><select
                             name="new_role"
                             class="form-select form-select-sm"
                             style="width: auto"
@@ -822,7 +844,7 @@ defined and current_user.avatar else none) %}
                               endif
                               %}
                             >
-                              Finance Officer
+                              Finance
                             </option>
                             <option
                               value="chair"
@@ -833,27 +855,20 @@ defined and current_user.avatar else none) %}
                               endif
                               %}
                             >
-                              Chairman
-                            </option>
-                          </select>
-                          <button
-                            type="submit"
-                            class="btn btn-sm btn-outline-primary fw-semibold"
+                              Chair
+                            </option></select
+                          ><button
+                            class="btn btn-sm btn-outline-primary"
+                            {%
+                            if
+                            m.id=="current_user.id"
+                            %}disabled{%
+                            endif
+                            %}
                           >
                             Update
                           </button>
                         </form>
-                        {% else %}
-                        <span class="text-muted small fst-italic"
-                          >Logged-in Chair</span
-                        >
-                        {% endif %}
-                      </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                      <td colspan="4" class="text-center text-muted py-4">
-                        No registered members found.
                       </td>
                     </tr>
                     {% endfor %}
@@ -864,47 +879,119 @@ defined and current_user.avatar else none) %}
           </div>
         </div>
 
-        <!-- Tab 4: Governance Minutes Audit Log -->
-        <div class="tab-pane fade" id="minutes" role="tabpanel">
-          <div class="card border-0 shadow-sm rounded-3" data-aos="fade-up">
+        <!-- MINUTES TAB -->
+        <div class="tab-pane fade" id="minutes">
+          <div class="card border-0 shadow-sm rounded-3">
             <div class="card-header bg-white py-3 border-0">
-              <h5 class="fw-bold mb-0">Board Meeting Minutes Audit Log</h5>
+              <h5 class="fw-bold mb-0">Recent Minutes</h5>
             </div>
-            <div class="card-body p-0">
+            <div class="card-body">
               {% if recent_minutes %}
-              <div class="list-group list-group-flush">
+              <ul class="list-group list-group-flush">
                 {% for min in recent_minutes %}
-                <div class="list-group-item p-3">
-                  <div
-                    class="d-flex justify-content-between align-items-center mb-1"
-                  >
-                    <h6 class="fw-bold text-primary mb-0">{{ min.title }}</h6>
-                    <small class="text-muted">
-                      <i class="bi bi-calendar3 me-1"></i>{{ min.meeting_date if
-                      min.meeting_date else 'N/A' }}
-                    </small>
-                  </div>
-                  <p class="small text-muted mb-2">
-                    {{ min.content[:200] if min.content else '' }}...
-                  </p>
-                  {% if min.file_attachment %}
-                  <a
-                    href="{{ url_for('static', filename='uploads/minutes/' ~ min.file_attachment) }}"
-                    target="_blank"
-                    class="btn btn-sm btn-outline-secondary"
-                  >
-                    <i class="bi bi-file-earmark-pdf text-danger me-1"></i> View
-                    Minutes PDF
-                  </a>
-                  {% endif %}
-                </div>
+                <li class="list-group-item">
+                  <div class="fw-bold">{{ min.title }}</div>
+                  <small class="text-muted">{{ min.meeting_date }}</small>
+                  <p class="small mb-0 mt-1">{{ min.content[:200] }}...</p>
+                </li>
                 {% endfor %}
-              </div>
+              </ul>
               {% else %}
-              <div class="p-4 text-center text-muted">
-                No meeting minutes logged yet.
-              </div>
+              <p class="text-muted text-center mb-0">No minutes yet.</p>
               {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- MY ACCOUNT TAB -->
+        <div class="tab-pane fade" id="my-account">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                  <h6 class="fw-bold mb-0">
+                    My Savings ({{ "{:,.0f}".format(user_savings_val) }} UGX)
+                  </h6>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table mb-0 small">
+                      <thead class="table-light">
+                        <tr>
+                          <th class="ps-3">Date</th>
+                          <th>Type</th>
+                          <th class="text-end pe-3">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for s in savings %}
+                        <tr>
+                          <td class="ps-3">
+                            {{ s.date_recorded.strftime('%d %b %Y') if
+                            s.date_recorded else '-' }}
+                          </td>
+                          <td>{{ s.deposit_type }}</td>
+                          <td class="text-end pe-3 text-success fw-bold">
+                            +UGX {{ "{:,.0f}".format(s.amount) }}
+                          </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                          <td colspan="3" class="text-center text-muted py-3">
+                            No savings yet.
+                          </td>
+                        </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                  <h6 class="fw-bold mb-0">My Loans</h6>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table mb-0 small">
+                      <thead class="table-light">
+                        <tr>
+                          <th class="ps-3">ID</th>
+                          <th>Requested</th>
+                          <th>Status</th>
+                          <th class="pe-3">Due</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for l in loans %}
+                        <tr>
+                          <td class="ps-3">#{{ l.id }}</td>
+                          <td>
+                            UGX {{ "{:,.0f}".format(l.amount_requested or 0) }}
+                          </td>
+                          <td>
+                            <span class="badge bg-secondary"
+                              >{{ l.status }}</span
+                            >
+                          </td>
+                          <td class="pe-3">
+                            UGX {{ "{:,.0f}".format(l.total_due or 0) }}
+                          </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                          <td colspan="4" class="text-center text-muted py-3">
+                            No loans yet.
+                          </td>
+                        </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -913,11 +1000,11 @@ defined and current_user.avatar else none) %}
   </div>
 </div>
 
-<!-- Floating Bottom Pill Navigation -->
+<!-- FLOATING PILL DOCK -->
 <nav
   class="floating-pill-dock"
   id="chairFloatingNav"
-  aria-label="Chairman Quick Navigation"
+  aria-label="Chair Quick Navigation"
 >
   <button
     type="button"
@@ -925,28 +1012,31 @@ defined and current_user.avatar else none) %}
     data-dock-action="home"
     title="Home"
   >
-    <i class="bi bi-house-door-fill"></i>
-    <span class="pill-label">Home</span>
+    <i class="bi bi-house-door-fill"></i><span class="pill-label">Home</span>
   </button>
   <button
     type="button"
     class="floating-pill-btn"
     data-bs-toggle="modal"
     data-bs-target="#saveFridayModal"
-    title="Savings Contribution"
+    title="Deposit / Savings"
   >
-    <i class="bi bi-piggy-bank"></i>
-    <span class="pill-label">Save</span>
+    <i class="bi bi-piggy-bank"></i><span class="pill-label">Deposit</span>
   </button>
+  <a
+    href="{{ url_for('loans.apply_loan', source='chair') }}"
+    class="floating-pill-btn"
+    title="Apply for Loan"
+    ><i class="bi bi-cash-stack"></i><span class="pill-label">Loan</span></a
+  >
   <button
     type="button"
     class="floating-pill-btn"
     data-bs-toggle="modal"
-    data-bs-target="#transactionHistoryModal"
-    title="Transaction History"
+    data-bs-target="#repayLoanModal"
+    title="Repay Loan"
   >
-    <i class="bi bi-journal-text"></i>
-    <span class="pill-label">Ledger</span>
+    <i class="bi bi-plus-lg"></i><span class="pill-label">Repayment</span>
   </button>
   <button
     type="button"
@@ -955,146 +1045,383 @@ defined and current_user.avatar else none) %}
     data-bs-target="#viewSavingsModal"
     title="My Wallet"
   >
-    <i class="bi bi-wallet2"></i>
-    <span class="pill-label">Wallet</span>
+    <i class="bi bi-wallet2"></i><span class="pill-label">Wallet</span>
   </button>
   <button
     type="button"
     class="floating-pill-btn"
     data-bs-toggle="modal"
     data-bs-target="#chairQuickMenuModal"
-    title="More Actions & Theme"
+    title="More"
   >
-    <i class="bi bi-grid-fill"></i>
-    <span class="pill-label">More</span>
+    <i class="bi bi-grid-fill"></i><span class="pill-label">More</span>
   </button>
 </nav>
+
+<!-- QUICK MENU MODAL -->
+<div class="modal fade" id="chairQuickMenuModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">More Actions</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-grid gap-2">
+          <button
+            class="btn btn-outline-success"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#saveFridayModal"
+          >
+            <i class="bi bi-arrow-up-right me-2"></i>Deposit / Friday Savings
+          </button>
+          <a
+            href="{{ url_for('loans.apply_loan', source='chair') }}"
+            class="btn btn-outline-primary"
+            ><i class="bi bi-cash-stack me-2"></i>Apply for Loan</a
+          >
+          <button
+            class="btn btn-outline-warning text-dark"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#repayLoanModal"
+          >
+            <i class="bi bi-plus-lg me-2"></i>Repay My Loan
+          </button>
+          <button
+            class="btn btn-outline-secondary"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#viewSavingsModal"
+          >
+            <i class="bi bi-wallet2 me-2"></i>My Savings History
+          </button>
+          <button class="btn btn-outline-secondary js-theme-toggle">
+            <i class="bi bi-moon-stars js-theme-icon me-1"></i>Toggle Dark /
+            Light Theme
+          </button>
+          <div class="d-flex gap-2">
+            <button
+              class="btn btn-outline-secondary w-50 py-2 fw-semibold rounded-3"
+              id="selectLightThemeBtn"
+            >
+              Light Theme</button
+            ><button
+              class="btn btn-outline-dark w-50 py-2 fw-semibold rounded-3"
+              id="selectDarkThemeBtn"
+            >
+              Dark Theme
+            </button>
+          </div>
+          <a
+            href="{{ url_for('member.dashboard') }}"
+            class="btn btn-outline-primary"
+            ><i class="bi bi-person me-2"></i>Open My Member Dashboard</a
+          >
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger"
+            ><i class="bi bi-box-arrow-right me-2"></i>Logout</a
+          >
+        </div>
+        <div class="alert alert-info small mt-3 mb-0">
+          <i class="bi bi-info-circle-fill"></i> Chair recommends only. Finance
+          approves, Treasurer disburses.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEPOSIT MODAL -->
+<div class="modal fade" id="saveFridayModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-piggy-bank me-2"></i>Make a Deposit (My Savings)
+        </h5>
+        <button
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <form method="POST" action="{{ url_for('member.save_friday') }}">
+        <input
+          type="hidden"
+          name="csrf_token"
+          value="{{ csrf_token() }}"
+        /><input type="hidden" name="tx_token" value="{{ tx_token }}" />
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Saving Period</label
+            ><select name="saving_period" class="form-select">
+              <option value="friday" selected>Friday (Weekly)</option>
+              <option value="custom">Custom (Select Months)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold"
+              >Friday Date (must be Friday)</label
+            ><input
+              type="date"
+              name="friday_date"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Amount (UGX)</label
+            ><input
+              type="number"
+              name="amount"
+              class="form-control form-control-lg"
+              min="2000"
+              max="25000"
+              value="5000"
+              required
+            />
+            <div class="form-text">
+              UGX 2,000 – 25,000 for Friday. For Custom, backend checks
+              per-month limits.
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+            Cancel</button
+          ><button type="submit" class="btn btn-success fw-bold px-4">
+            Confirm Deposit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- REPAYMENT MODAL -->
+<div class="modal fade" id="repayLoanModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-warning">
+        <h5 class="modal-title fw-bold">Repay My Loan</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('member.repay_loan') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Select My Active Loan</label
+            ><select name="loan_id" class="form-select" required>
+              {% for l in loans %}{% if l.status in
+              ['Approved','Active','Defaulted'] %}
+              <option value="{{ l.id }}">
+                Loan #{{ l.id }} — Bal: UGX {{
+                "{:,.0f}".format(l.balance_remaining or 0) }} · Due: UGX {{
+                "{:,.0f}".format(l.total_due or 0) }}
+              </option>
+              {% endif %}{% else %}
+              <option value="" disabled>No active loans</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Amount (UGX)</label
+            ><input
+              type="number"
+              name="repayment_amount"
+              class="form-control form-control-lg"
+              min="500"
+              required
+            />
+          </div>
+          <div class="row g-2">
+            <div class="col-sm-6">
+              <label class="form-label small">Channel</label
+              ><select name="payment_method" class="form-select">
+                <option>MTN MoMo</option>
+                <option>Airtel Money</option>
+                <option>Cash</option>
+                <option>Bank Transfer</option>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small">Ref (Optional)</label
+              ><input
+                name="reference"
+                class="form-control"
+                placeholder="MoMo ID"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+            Cancel</button
+          ><button type="submit" class="btn btn-warning fw-bold px-4">
+            Submit Repayment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW SAVINGS MODAL -->
+<div class="modal fade" id="viewSavingsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold">My Savings History</h5>
+        <button
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body p-0">
+        {% if savings %}
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">#</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th class="text-end pe-4">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in savings %}
+              <tr>
+                <td class="ps-4">{{ loop.index }}</td>
+                <td>
+                  {{ s.date_recorded.strftime('%d %b %Y') if s.date_recorded
+                  else '-' }}
+                </td>
+                <td>{{ s.deposit_type }}</td>
+                <td class="text-end pe-4 text-success fw-bold">
+                  +UGX {{ "{:,.2f}".format(s.amount|default(0)) }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+              <tr>
+                <td colspan="3" class="ps-4 fw-bold">Total</td>
+                <td class="text-end pe-4 fw-bold text-primary">
+                  UGX {{ "{:,.2f}".format(current_user_savings|default(0)) }}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted">No savings yet.</div>
+        {% endif %}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 {% endblock %} {% block extra_scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
 <script>
+  if (typeof AOS !== "undefined") {
+    AOS.init({
+      duration: 550,
+      easing: "ease-out-cubic",
+      once: false,
+      offset: 40,
+    });
+  }
   (function () {
-    if (typeof AOS !== "undefined") {
-      AOS.init({
-        duration: 550,
-        easing: "ease-out-cubic",
-        once: false,
-        offset: 40,
-      });
-      document.querySelectorAll('[data-bs-toggle="tab"]').forEach((tabEl) => {
-        tabEl.addEventListener("shown.bs.tab", () =>
-          setTimeout(() => AOS.refreshHard(), 20),
-        );
-      });
-      document.querySelectorAll(".modal").forEach((modalEl) => {
-        modalEl.addEventListener("shown.bs.modal", () =>
-          setTimeout(() => AOS.refreshHard(), 20),
-        );
-      });
-    }
-  })();
-
-  (function () {
-    const THEME_STORAGE_KEY = "aksa_chair_theme";
-    const selectDarkBtn = document.getElementById("selectDarkThemeBtn");
-    const selectLightBtn = document.getElementById("selectLightThemeBtn");
-
-    function applyChairTheme(mode) {
-      const isDark = mode === "dark";
-      document.body.classList.toggle("aksa-dark-theme", isDark);
+    const KEY = "aksa_chair_theme";
+    const darkBtn = document.getElementById("selectDarkThemeBtn"),
+      lightBtn = document.getElementById("selectLightThemeBtn");
+    function apply(mode) {
+      const dark = mode === "dark";
+      document.body.classList.toggle("aksa-dark-theme", dark);
       try {
-        localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+        localStorage.setItem(KEY, dark ? "dark" : "light");
       } catch (e) {}
-      document.querySelectorAll(".js-theme-icon").forEach((icon) => {
-        icon.className = isDark
-          ? "bi bi-sun-fill js-theme-icon me-1"
-          : "bi bi-moon-stars-fill js-theme-icon me-1";
+      document.querySelectorAll(".js-theme-icon").forEach((i) => {
+        i.className = dark
+          ? "bi bi-sun-fill js-theme-icon"
+          : "bi bi-moon-stars-fill js-theme-icon";
       });
-      if (selectDarkBtn && selectLightBtn) {
-        selectLightBtn.className = isDark
+      if (lightBtn && darkBtn) {
+        lightBtn.className = dark
           ? "btn btn-outline-secondary w-50 py-2 fw-semibold rounded-3"
           : "btn btn-primary w-50 py-2 fw-semibold rounded-3";
-        selectDarkBtn.className = isDark
+        darkBtn.className = dark
           ? "btn btn-light text-dark w-50 py-2 fw-semibold rounded-3"
           : "btn btn-outline-dark w-50 py-2 fw-semibold rounded-3";
       }
     }
-
-    let savedTheme = "light";
+    let saved = "light";
     try {
-      savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+      saved = localStorage.getItem(KEY) || "light";
     } catch (e) {}
-    applyChairTheme(savedTheme);
-
-    document.querySelectorAll(".js-theme-toggle").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyChairTheme(
-          document.body.classList.contains("aksa-dark-theme")
-            ? "light"
-            : "dark",
-        );
-      });
-    });
-    if (selectLightBtn)
-      selectLightBtn.addEventListener("click", () => applyChairTheme("light"));
-    if (selectDarkBtn)
-      selectDarkBtn.addEventListener("click", () => applyChairTheme("dark"));
+    apply(saved);
+    document
+      .querySelectorAll(".js-theme-toggle")
+      .forEach((b) =>
+        b.addEventListener("click", () =>
+          apply(
+            document.body.classList.contains("aksa-dark-theme")
+              ? "light"
+              : "dark",
+          ),
+        ),
+      );
+    if (lightBtn) lightBtn.addEventListener("click", () => apply("light"));
+    if (darkBtn) darkBtn.addEventListener("click", () => apply("dark"));
   })();
-
   (function () {
-    const toggleBtn = document.getElementById("chairToggleSavingsEye");
-    const savingsEl = document.getElementById("chairSavingsSummaryAmount");
-    const dividendEl = document.getElementById("chairDividendSummaryAmount");
-    const eyeIcon = document.getElementById("chairSavingsEyeIcon");
-    if (!toggleBtn || !savingsEl) return;
-
+    const btn = document.getElementById("chairToggleEye"),
+      amt = document.getElementById("chairSavingsAmount"),
+      div = document.getElementById("chairDividendAmount"),
+      icon = document.getElementById("chairEyeIcon");
+    if (!btn || !amt) return;
     let hidden = false;
-    toggleBtn.addEventListener("click", function () {
+    btn.addEventListener("click", () => {
       hidden = !hidden;
-      savingsEl.textContent = hidden
+      amt.textContent = hidden
         ? "UGX ••••••••"
-        : savingsEl.getAttribute("data-raw-savings") || "";
-      if (dividendEl) {
-        dividendEl.textContent = hidden
+        : amt.getAttribute("data-raw-savings") || "";
+      if (div)
+        div.textContent = hidden
           ? "UGX ••••••••"
-          : dividendEl.getAttribute("data-raw-dividend") || "";
-      }
-      if (eyeIcon)
-        eyeIcon.className = hidden ? "bi bi-eye fs-5" : "bi bi-eye-slash fs-5";
+          : div.getAttribute("data-raw-dividend") || "";
+      if (icon)
+        icon.className = hidden ? "bi bi-eye fs-5" : "bi bi-eye-slash fs-5";
     });
   })();
-
-  const dockButtons = document.querySelectorAll(
+  const dockBtns = document.querySelectorAll(
     "#chairFloatingNav .floating-pill-btn",
   );
-  const homeDockBtn = document.querySelector(
+  const homeBtn = document.querySelector(
     '#chairFloatingNav [data-dock-action="home"]',
   );
-  function setActiveDockBtn(targetBtn) {
-    dockButtons.forEach((b) => b.classList.remove("active"));
-    if (targetBtn) targetBtn.classList.add("active");
+  function setDock(t) {
+    dockBtns.forEach((b) => b.classList.remove("active"));
+    if (t) t.classList.add("active");
   }
-  dockButtons.forEach((btn) => {
-    btn.addEventListener("click", function () {
-      setActiveDockBtn(this);
+  dockBtns.forEach((b) =>
+    b.addEventListener("click", function () {
+      setDock(this);
       if (this.getAttribute("data-dock-action") === "home")
         window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
-  document.querySelectorAll(".modal").forEach((modalEl) => {
-    modalEl.addEventListener("hidden.bs.modal", () =>
-      setActiveDockBtn(homeDockBtn),
+    }),
+  );
+  document
+    .querySelectorAll(".modal")
+    .forEach((m) =>
+      m.addEventListener("hidden.bs.modal", () => setDock(homeBtn)),
     );
-  });
-
-  function filterRoleMembers() {
-    const searchVal = document
-      .getElementById("roleSearchInput")
-      .value.toLowerCase();
-    document.querySelectorAll("#roleMembersTable tbody tr").forEach((row) => {
-      row.style.display = row.innerText.toLowerCase().includes(searchVal)
-        ? ""
-        : "none";
-    });
-  }
 </script>
 {% endblock %}
