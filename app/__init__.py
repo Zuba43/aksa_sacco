@@ -25,7 +25,8 @@ def create_app(config_class=Config):
             return value
         if abs(n) >= 1_000_000_000:
             v = n / 1_000_000_000
-            return f"{v:.2f}B".rstrip('0').rstrip('.') + 'B' if v != int(v) else f"{int(v)}B"
+            s = f"{v:.2f}".rstrip('0').rstrip('.')
+            return f"{s}B"
         if abs(n) >= 1_000_000:
             v = n / 1_000_000
             s = f"{v:.2f}".rstrip('0').rstrip('.')
@@ -47,8 +48,6 @@ def create_app(config_class=Config):
     # Flask-Login configuration
     login_manager.login_view = 'auth.login'
     login_manager.login_message_category = 'info'
-    
-    
 
     # Register Blueprints
     from app.routes.dashboard import dashboard_bp
@@ -59,7 +58,6 @@ def create_app(config_class=Config):
     from app.routes.member import member_bp
     from app.routes.chair import chair_bp
     from app.routes.loans import loans_bp
-    
     
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(loans_bp)
