@@ -43,9 +43,25 @@ def upgrade():
             batch_op.add_column(sa.Column('date_fully_paid', sa.DateTime(), nullable=True))
         else:
             print("SKIP: loans.date_fully_paid already exists")
+        # --- FIX: these 3 were in 00145 but never applied on server ---
+        if 'approved_amount' not in loan_cols:
+            batch_op.add_column(sa.Column('approved_amount', sa.Float(), nullable=True))
+        else:
+            print("SKIP: loans.approved_amount already exists")
+        if 'approved_by_id' not in loan_cols:
+            batch_op.add_column(sa.Column('approved_by_id', sa.Integer(), nullable=True))
+        else:
+            print("SKIP: loans.approved_by_id already exists")
+        if 'rejection_reason' not in loan_cols:
+            batch_op.add_column(sa.Column('rejection_reason', sa.String(length=255), nullable=True))
+        else:
+            print("SKIP: loans.rejection_reason already exists")
 
 def downgrade():
     with op.batch_alter_table('loans', schema=None) as batch_op:
+        batch_op.drop_column('rejection_reason')
+        batch_op.drop_column('approved_by_id')
+        batch_op.drop_column('approved_amount')
         batch_op.drop_column('date_fully_paid')
         batch_op.drop_column('last_repaid_at')
     op.drop_table('loan_repayments')
