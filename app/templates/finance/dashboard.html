@@ -40,6 +40,69 @@ endblock %} {% block extra_head %}
     background: rgba(255, 255, 255, 0.26);
     color: #fff;
   }
+  .finance-eye-btn {
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    padding: 2px 6px;
+    cursor: pointer;
+  }
+  /* MEMBER ACTIONS - DEPOSIT / LOAN / REPAY */
+  .finance-quick-tile {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border-radius: 14px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    width: 100%;
+    transition:
+      background 0.15s ease,
+      transform 0.15s ease;
+  }
+  .finance-quick-tile:hover {
+    background: rgba(255, 255, 255, 0.24);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .finance-quick-tile i {
+    font-size: 1.15rem;
+  }
+  /* SWITCH TO MEMBER MODE */
+  .role-switch {
+    display: inline-flex;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .role-switch a,
+  .role-switch span {
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
+  }
+  .role-switch .active {
+    background: #fff;
+    color: #11131c;
+  }
+  .role-switch a:hover {
+    color: #fff;
+  }
+  .role-switch a:not(.active):hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+  /* KPI - 2x2 GRID ON PHONES */
   .finance-stat-card {
     background: #ffffff;
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -49,11 +112,12 @@ endblock %} {% block extra_head %}
     height: 100%;
   }
   .finance-stat-card .stat-label {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     font-weight: 700;
     color: #64748b;
+    line-height: 1.3;
   }
   .finance-stat-card .stat-value {
     font-size: 1.55rem;
@@ -63,13 +127,33 @@ endblock %} {% block extra_head %}
     margin-top: 4px;
   }
   .finance-stat-card .stat-sub {
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     color: #94a3b8;
+    line-height: 1.3;
   }
   .finance-stat-card .stat-icon {
-    font-size: 1.8rem;
+    font-size: 1.6rem;
     color: #6b5ce7;
     opacity: 0.9;
+    flex-shrink: 0;
+  }
+  @media (max-width: 576px) {
+    .finance-stat-card {
+      padding: 0.85rem 0.9rem;
+      border-radius: 14px;
+    }
+    .finance-stat-card .stat-label {
+      font-size: 0.62rem;
+    }
+    .finance-stat-card .stat-value {
+      font-size: 1.35rem;
+    }
+    .finance-stat-card .stat-sub {
+      font-size: 0.72rem;
+    }
+    .finance-stat-card .stat-icon {
+      font-size: 1.35rem;
+    }
   }
   body.aksa-dark-theme {
     background-color: #11131a !important;
@@ -150,6 +234,7 @@ endblock %} {% block extra_head %}
     font-size: 0.92rem;
     cursor: pointer;
     white-space: nowrap;
+    text-decoration: none;
   }
   .floating-pill-btn i {
     font-size: 1.15rem;
@@ -174,6 +259,8 @@ endblock %} {% block extra_head %}
 {% set avatar_file = current_user.passport_photo if current_user.passport_photo
 is defined and current_user.passport_photo else (current_user.profile_pic if
 current_user.profile_pic is defined and current_user.profile_pic else none) %}
+{% set user_savings_val = current_user_savings|default(0.0)|float %} {% set
+est_dividend_val = user_savings_val * 0.05 %}
 
 <div class="container-fluid py-4 px-3 px-md-4 finance-wrapper">
   <div class="row justify-content-center">
@@ -207,7 +294,7 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
         </div>
       </div>
 
-      <!-- HERO - FINANCE -->
+      <!-- HERO - FINANCE + MEMBER ACTIONS -->
       <div class="finance-hero p-4 mb-4" data-aos="fade-up">
         <div
           class="d-flex justify-content-between align-items-center gap-3 mb-3"
@@ -217,8 +304,7 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
               {% if avatar_file %}<img
                 src="{{ url_for('static', filename='uploads/kyc/' ~ avatar_file.lstrip('/')) }}"
                 class="w-100 h-100 object-fit-cover"
-              />
-              {% else %}
+              />{% else %}
               <div
                 class="w-100 h-100 d-flex align-items-center justify-content-center fw-bold fs-5 text-white"
               >
@@ -232,10 +318,21 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
               <div class="fw-bold fs-5 lh-sm">
                 {{ current_user.fname }} {{ current_user.lname }} &#128075;
               </div>
-              <small class="text-white-50">Finance · Auditor</small>
+              <small class="text-white-50"
+                >Finance · Auditor · Also a Member</small
+              >
             </div>
           </div>
           <div class="d-flex align-items-center gap-2">
+            <button
+              type="button"
+              class="finance-hero-icon-btn"
+              data-bs-toggle="modal"
+              data-bs-target="#viewSavingsModal"
+              title="My Wallet"
+            >
+              <i class="bi bi-wallet2"></i>
+            </button>
             <button
               type="button"
               class="finance-hero-icon-btn js-theme-toggle"
@@ -251,7 +348,97 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
             ></a>
           </div>
         </div>
+
+        <!-- SWITCH: FINANCE | MEMBER -->
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+        >
+          <div class="role-switch" role="group" aria-label="Switch view">
+            <span class="active"
+              ><i class="bi bi-calculator-fill me-1"></i>Finance</span
+            ><a href="{{ url_for('member.dashboard') }}"
+              ><i class="bi bi-person-fill me-1"></i>Switch to Member</a
+            >
+          </div>
+          <small class="text-white text-opacity-75 d-none d-sm-block"
+            >You are viewing as <strong class="text-white">Finance</strong> —
+            tap Member to use your personal account</small
+          >
+        </div>
+
+        <!-- MY SAVINGS AS MEMBER -->
+        <div class="mb-3">
+          <div class="small text-white-50 mb-1">
+            My Total Accumulated Savings (as Member)
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span
+              class="fs-2 fw-bold"
+              id="financeSavingsAmount"
+              data-raw-savings="UGX {{ '{:,.2f}'.format(user_savings_val) }}"
+              >UGX {{ "{:,.2f}".format(user_savings_val) }}</span
+            >
+            <button
+              type="button"
+              class="finance-eye-btn"
+              id="financeToggleEye"
+              title="Toggle savings visibility"
+            >
+              <i class="bi bi-eye-slash fs-5" id="financeEyeIcon"></i>
+            </button>
+          </div>
+          <div class="small text-white-75 mt-1">
+            Est. Dividend &amp; Projected Profits (5%):
+            <strong
+              id="financeDividendAmount"
+              data-raw-dividend="UGX {{ '{:,.2f}'.format(est_dividend_val) }}"
+              >UGX {{ "{:,.2f}".format(est_dividend_val) }}</strong
+            >
+          </div>
+        </div>
+
+        <!-- DEPOSIT / LOAN / REPAY / MORE - DIRECT LINKS -->
         <div class="row g-2 text-center">
+          <div class="col-3">
+            <button
+              type="button"
+              class="finance-quick-tile w-100"
+              data-bs-toggle="modal"
+              data-bs-target="#saveFridayModal"
+            >
+              <i class="bi bi-arrow-up-right"></i><span>Deposit</span>
+            </button>
+          </div>
+          <div class="col-3">
+            <a
+              href="{{ url_for('loans.apply_loan', source='finance') }}"
+              class="finance-quick-tile w-100 text-decoration-none"
+              ><i class="bi bi-cash-stack"></i><span>Loan</span></a
+            >
+          </div>
+          <div class="col-3">
+            <button
+              type="button"
+              class="finance-quick-tile w-100"
+              data-bs-toggle="modal"
+              data-bs-target="#repayLoanModal"
+            >
+              <i class="bi bi-plus-lg"></i><span>Repayment</span>
+            </button>
+          </div>
+          <div class="col-3">
+            <button
+              type="button"
+              class="finance-quick-tile w-100"
+              data-bs-toggle="modal"
+              data-bs-target="#financeQuickMenuModal"
+            >
+              <i class="bi bi-three-dots"></i><span>More</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="row g-2 text-center mt-2">
           <div class="col-4">
             <div
               class="border border-white border-opacity-25 rounded-3 p-2 bg-white bg-opacity-10"
@@ -279,12 +466,12 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
         </div>
       </div>
 
-      <!-- KPI CARDS - FIXED DEFINITIONS -->
-      <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-xl-3">
+      <!-- KPI CARDS - 2x2 ON PHONES -->
+      <div class="row row-cols-2 row-cols-md-2 row-cols-xl-4 g-2 g-md-3 mb-4">
+        <div class="col">
           <div class="finance-stat-card" data-aos="fade-up">
-            <div class="d-flex justify-content-between align-items-start">
-              <div>
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
                 <div class="stat-label">Total Savings (All)</div>
                 <div class="stat-value">
                   UGX {{ "{:,.0f}".format(total_savings_all|default(0)) }}
@@ -297,10 +484,10 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
             </div>
           </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col">
           <div class="finance-stat-card" data-aos="fade-up" data-aos-delay="80">
-            <div class="d-flex justify-content-between align-items-start">
-              <div>
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
                 <div class="stat-label">Disbursed — Total Amount of Loans</div>
                 <div class="stat-value">
                   UGX {{
@@ -315,14 +502,14 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
             </div>
           </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col">
           <div
             class="finance-stat-card"
             data-aos="fade-up"
             data-aos-delay="160"
           >
-            <div class="d-flex justify-content-between align-items-start">
-              <div>
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
                 <div class="stat-label">Outstanding — Unpaid Balance</div>
                 <div class="stat-value">
                   UGX {{
@@ -335,14 +522,14 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
             </div>
           </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col">
           <div
             class="finance-stat-card"
             data-aos="fade-up"
             data-aos-delay="240"
           >
-            <div class="d-flex justify-content-between align-items-start">
-              <div>
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div class="min-w-0">
                 <div class="stat-label">Total Repaid</div>
                 <div class="stat-value">
                   UGX {{ "{:,.0f}".format(total_loans_repaid_all|default(0)) }}
@@ -411,7 +598,7 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
       </ul>
 
       <div class="tab-content" id="financeTabContent">
-        <!-- TAB 1: APPROVE WITH RECOMMENDATION + REASON -->
+        <!-- TAB 1: APPROVE -->
         <div class="tab-pane fade show active" id="approve" role="tabpanel">
           <div class="card border-0 shadow-sm rounded-3" data-aos="fade-up">
             <div
@@ -509,7 +696,6 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
             </div>
           </div>
           {% for l in pending_loans %}
-          <!-- Approve Modal with Recommendation + Reason -->
           <div class="modal fade" id="approveModal{{ l.id }}" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">
               <div class="modal-content">
@@ -533,22 +719,24 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
                     value="{{ csrf_token() }}"
                   />
                   <div class="modal-body">
-                    <div class="alert alert-light border small mb-3">
-                      <strong>Requested:</strong> UGX {{
-                      "{:,.0f}".format(l.amount_requested or 0) }} ·
-                      <strong>Type:</strong> {{ l.loan_type }} ·
-                      <strong>DTI:</strong> {{ "{:.1f}".format(l.dti_ratio or 0)
-                      }}% · <strong>Income:</strong> UGX {{
-                      "{:,.0f}".format(l.monthly_income or 0) }}<br /><strong
-                        >Purpose:</strong
+                    <div class="alert alert-info border-info small mb-3">
+                      <strong
+                        ><i class="bi bi-person-badge"></i> Chair
+                        Recommendation:</strong
                       >
-                      {{ l.purpose or '-' }}<br /><strong>Guarantor:</strong> {{
-                      l.guarantor_name }} — {{ l.guarantor_phone }}<br />{% if
-                      l.chair_recommendation %}<strong
-                        >Chair Recommendation:</strong
+                      {% if l.chair_recommendation %}<span
+                        class="badge bg-primary"
+                        >{{ l.chair_recommendation }}</span
+                      ><br /><em>"{{ l.chair_notes or 'No notes' }}"</em>{% else
+                      %}<span class="text-muted"
+                        >No Chair recommendation yet — proceed with your own
+                        review.</span
+                      >{% endif %}<br /><small class="text-muted"
+                        >Requested: UGX {{ "{:,.0f}".format(l.amount_requested
+                        or 0) }} · DTI: {{ "{:.1f}".format(l.dti_ratio or 0) }}%
+                        · Purpose: {{ l.purpose or '-' }} · Guarantor: {{
+                        l.guarantor_name }} — {{ l.guarantor_phone }}</small
                       >
-                      {{ l.chair_recommendation }} — {{ l.chair_notes or '' }}{%
-                      endif %}
                     </div>
                     <div class="mb-3">
                       <label class="form-label fw-semibold"
@@ -616,7 +804,6 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
               </div>
             </div>
           </div>
-          <!-- Reject Modal with Recommendation + Reason -->
           <div class="modal fade" id="rejectModal{{ l.id }}" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">
               <div class="modal-content">
@@ -642,6 +829,10 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
                       <strong>{{ l.user.fname }} {{ l.user.lname }}</strong> —
                       UGX {{ "{:,.0f}".format(l.amount_requested or 0) }}?
                     </p>
+                    <div class="alert alert-light border small">
+                      <strong>Chair said:</strong> {{ l.chair_recommendation or
+                      'No recommendation' }} — {{ l.chair_notes or '' }}
+                    </div>
                     <div class="mb-3">
                       <label class="form-label fw-semibold"
                         >Finance Recommendation</label
@@ -892,23 +1083,319 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
   </div>
 </div>
 
-<nav class="floating-pill-dock" aria-label="Finance Quick Navigation">
+<!-- FLOATING DOCK - WITH MEMBER ACTIONS -->
+<nav
+  class="floating-pill-dock"
+  id="financeFloatingNav"
+  aria-label="Finance Quick Navigation"
+>
   <button
     type="button"
     class="floating-pill-btn active"
-    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    data-dock-action="home"
   >
     <i class="bi bi-house-door-fill"></i><span class="pill-label">Home</span>
   </button>
-  <button type="button" class="floating-pill-btn js-theme-toggle">
-    <i class="bi bi-moon-stars js-theme-icon"></i
-    ><span class="pill-label">Theme</span>
-  </button>
-  <a href="{{ url_for('auth.logout') }}" class="floating-pill-btn"
-    ><i class="bi bi-box-arrow-right"></i
-    ><span class="pill-label">Logout</span></a
+  <button
+    type="button"
+    class="floating-pill-btn"
+    data-bs-toggle="modal"
+    data-bs-target="#saveFridayModal"
   >
+    <i class="bi bi-piggy-bank"></i><span class="pill-label">Deposit</span>
+  </button>
+  <a
+    href="{{ url_for('loans.apply_loan', source='finance') }}"
+    class="floating-pill-btn"
+    ><i class="bi bi-cash-stack"></i><span class="pill-label">Loan</span></a
+  >
+  <button
+    type="button"
+    class="floating-pill-btn"
+    data-bs-toggle="modal"
+    data-bs-target="#repayLoanModal"
+  >
+    <i class="bi bi-plus-lg"></i><span class="pill-label">Repayment</span>
+  </button>
+  <a href="{{ url_for('member.dashboard') }}" class="floating-pill-btn"
+    ><i class="bi bi-person-fill"></i><span class="pill-label">Member</span></a
+  >
+  <button
+    type="button"
+    class="floating-pill-btn"
+    data-bs-toggle="modal"
+    data-bs-target="#financeQuickMenuModal"
+  >
+    <i class="bi bi-grid-fill"></i><span class="pill-label">More</span>
+  </button>
 </nav>
+
+<!-- QUICK MENU MODAL -->
+<div class="modal fade" id="financeQuickMenuModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">More Actions</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-grid gap-2">
+          <div
+            class="d-flex justify-content-between align-items-center border rounded-3 p-3"
+          >
+            <div>
+              <div class="fw-bold small">Switch Active View</div>
+              <small class="text-muted"
+                >You are on Finance — switch to your Member account</small
+              >
+            </div>
+            <a
+              href="{{ url_for('member.dashboard') }}"
+              class="btn btn-primary btn-sm fw-semibold"
+              ><i class="bi bi-person-fill me-1"></i>Switch to Member</a
+            >
+          </div>
+          <button
+            class="btn btn-outline-success"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#saveFridayModal"
+          >
+            <i class="bi bi-arrow-up-right me-2"></i>Deposit / Friday Savings
+          </button>
+          <a
+            href="{{ url_for('loans.apply_loan', source='finance') }}"
+            class="btn btn-outline-primary"
+            ><i class="bi bi-cash-stack me-2"></i>Apply for Loan</a
+          >
+          <button
+            class="btn btn-outline-warning text-dark"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#repayLoanModal"
+          >
+            <i class="bi bi-plus-lg me-2"></i>Repay My Loan
+          </button>
+          <button
+            class="btn btn-outline-secondary"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#viewSavingsModal"
+          >
+            <i class="bi bi-wallet2 me-2"></i>My Savings History
+          </button>
+          <button class="btn btn-outline-secondary js-theme-toggle">
+            <i class="bi bi-moon-stars js-theme-icon me-1"></i>Toggle Dark /
+            Light Theme
+          </button>
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger"
+            ><i class="bi bi-box-arrow-right me-2"></i>Logout</a
+          >
+        </div>
+        <div class="alert alert-info small mt-3 mb-0">
+          <i class="bi bi-info-circle-fill"></i> Finance approves, Treasurer
+          disburses. Chair recommends.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEPOSIT MODAL -->
+<div class="modal fade" id="saveFridayModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-piggy-bank me-2"></i>Make a Deposit (My Savings)
+        </h5>
+        <button
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <form method="POST" action="{{ url_for('member.save_friday') }}">
+        <input
+          type="hidden"
+          name="csrf_token"
+          value="{{ csrf_token() }}"
+        /><input type="hidden" name="tx_token" value="{{ tx_token }}" />
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Saving Period</label
+            ><select name="saving_period" class="form-select">
+              <option value="friday" selected>Friday (Weekly)</option>
+              <option value="custom">Custom (Select Months)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold"
+              >Friday Date (must be Friday)</label
+            ><input
+              type="date"
+              name="friday_date"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Amount (UGX)</label
+            ><input
+              type="number"
+              name="amount"
+              class="form-control form-control-lg"
+              min="2000"
+              max="25000"
+              value="5000"
+              required
+            />
+            <div class="form-text">
+              UGX 2,000 – 25,000 for Friday. For Custom, backend checks
+              per-month limits.
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+            Cancel</button
+          ><button type="submit" class="btn btn-success fw-bold px-4">
+            Confirm Deposit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- REPAYMENT MODAL -->
+<div class="modal fade" id="repayLoanModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-warning">
+        <h5 class="modal-title fw-bold">Repay My Loan</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('member.repay_loan') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Select My Active Loan</label
+            ><select name="loan_id" class="form-select" required>
+              {% for l in loans %}{% if l.status in
+              ['Approved','Active','Defaulted'] %}
+              <option value="{{ l.id }}">
+                Loan #{{ l.id }} — Bal: UGX {{
+                "{:,.0f}".format(l.balance_remaining or 0) }} · Due: UGX {{
+                "{:,.0f}".format(l.total_due or 0) }}
+              </option>
+              {% endif %}{% else %}
+              <option value="" disabled>No active loans</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Amount (UGX)</label
+            ><input
+              type="number"
+              name="repayment_amount"
+              class="form-control form-control-lg"
+              min="500"
+              required
+            />
+          </div>
+          <div class="row g-2">
+            <div class="col-sm-6">
+              <label class="form-label small">Channel</label
+              ><select name="payment_method" class="form-select">
+                <option>MTN MoMo</option>
+                <option>Airtel Money</option>
+                <option>Cash</option>
+                <option>Bank Transfer</option>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small">Ref (Optional)</label
+              ><input
+                name="reference"
+                class="form-control"
+                placeholder="MoMo ID"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+            Cancel</button
+          ><button type="submit" class="btn btn-warning fw-bold px-4">
+            Submit Repayment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW SAVINGS MODAL -->
+<div class="modal fade" id="viewSavingsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold">My Savings History</h5>
+        <button
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body p-0">
+        {% if savings %}
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">#</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th class="text-end pe-4">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in savings %}
+              <tr>
+                <td class="ps-4">{{ loop.index }}</td>
+                <td>
+                  {{ s.date_recorded.strftime('%d %b %Y') if s.date_recorded
+                  else '-' }}
+                </td>
+                <td>{{ s.deposit_type }}</td>
+                <td class="text-end pe-4 text-success fw-bold">
+                  +UGX {{ "{:,.2f}".format(s.amount|default(0)) }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+              <tr>
+                <td colspan="3" class="ps-4 fw-bold">Total</td>
+                <td class="text-end pe-4 fw-bold text-primary">
+                  UGX {{ "{:,.2f}".format(current_user_savings|default(0)) }}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted">No savings yet.</div>
+        {% endif %}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 {% endblock %} {% block extra_scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
 <script>
@@ -951,5 +1438,47 @@ current_user.profile_pic is defined and current_user.profile_pic else none) %}
         ),
       );
   })();
+  (function () {
+    const btn = document.getElementById("financeToggleEye"),
+      amt = document.getElementById("financeSavingsAmount"),
+      div = document.getElementById("financeDividendAmount"),
+      icon = document.getElementById("financeEyeIcon");
+    if (!btn || !amt) return;
+    let hidden = false;
+    btn.addEventListener("click", () => {
+      hidden = !hidden;
+      amt.textContent = hidden
+        ? "UGX ••••••••"
+        : amt.getAttribute("data-raw-savings") || "";
+      if (div)
+        div.textContent = hidden
+          ? "UGX ••••••••"
+          : div.getAttribute("data-raw-dividend") || "";
+      if (icon)
+        icon.className = hidden ? "bi bi-eye fs-5" : "bi bi-eye-slash fs-5";
+    });
+  })();
+  const dockBtns = document.querySelectorAll(
+    "#financeFloatingNav .floating-pill-btn",
+  );
+  const homeBtn = document.querySelector(
+    '#financeFloatingNav [data-dock-action="home"]',
+  );
+  function setDock(t) {
+    dockBtns.forEach((b) => b.classList.remove("active"));
+    if (t) t.classList.add("active");
+  }
+  dockBtns.forEach((b) =>
+    b.addEventListener("click", function () {
+      setDock(this);
+      if (this.getAttribute("data-dock-action") === "home")
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }),
+  );
+  document
+    .querySelectorAll(".modal")
+    .forEach((m) =>
+      m.addEventListener("hidden.bs.modal", () => setDock(homeBtn)),
+    );
 </script>
 {% endblock %}

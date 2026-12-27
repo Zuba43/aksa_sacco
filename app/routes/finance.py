@@ -1,7 +1,8 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, session
 from flask_login import login_required, current_user
 from app.models import User, Loan, Savings
 from app import db
+import uuid
 from datetime import datetime
 from sqlalchemy.orm import joinedload
 
@@ -19,6 +20,15 @@ def dashboard():
     if not _finance_only():
         return redirect(url_for('dashboard.index'))
 
+    # --- Member side: Finance is ALSO a member ---
+    tx_token = str(uuid.uuid4())
+    session["savings_tx_token"] = tx_token
+    session.modified = True
+    personal_savings = Savings.query.filter_by(user_id=current_user.id).order_by(Savings.date_recorded.desc()).all()
+    personal_loans = Loan.query.filter_by(user_id=current_user.id).order_by(Loan.date_applied.desc()).all()
+    current_user_savings = sum(float(s.amount or 0) for s in personal_savings)
+
+    # --- Loans: all, newest first ---
     all_loans = Loan.query.options(
         joinedload(Loan.repayments),
         joinedload(Loan.user)
@@ -30,24 +40,24 @@ def dashboard():
         loan.total_due_calc = loan.total_due
         loan.balance_calc = loan.balance_remaining
 
+    # --- Lists - DEFINED BEFORE render_template ---
     pending_loans = [l for l in all_loans if l.status == 'Pending']
     approved_loans = [l for l in all_loans if l.status in ('Approved', 'Active', 'Fully Paid', 'Defaulted')]
     rejected_loans = [l for l in all_loans if l.status == 'Rejected']
 
+    # --- Savings ledger ---
     all_savings = Savings.query.options(joinedload(Savings.user)).order_by(Savings.date_recorded.desc()).limit(500).all()
     total_savings_all = sum(float(s.amount or 0) for s in Savings.query.all())
 
-    # FIX: Disbursed = Total Amount of Loans (approved principal actually given out)
-    # = sum approved_amount for all loans that were ever approved
+    # Disbursed = Total Amount of Loans (approved principal)
     total_disbursed = sum(float(l.approved_amount or 0) for l in all_loans if l.status in ('Approved', 'Active', 'Fully Paid', 'Defaulted'))
-
-    # FIX: Outstanding = Unpaid Balance (what members still owe)
+    # Outstanding = Unpaid Balance
     total_outstanding = sum(float(l.balance_calc or 0) for l in all_loans)
-
     total_loans_due_all = sum(float(l.total_due_calc or 0) for l in all_loans)
     total_loans_repaid_all = sum(float(l.total_repaid_calc or 0) for l in all_loans)
     total_loans_balance_all = total_outstanding
 
+    # --- Members summary ---
     members = User.query.filter_by(role='member').order_by(User.fname.asc()).all()
     member_stats = []
     for m in members:
@@ -63,6 +73,10 @@ def dashboard():
 
     return render_template(
         'finance/dashboard.html',
+        savings=personal_savings,
+        loans=personal_loans,
+        current_user_savings=current_user_savings,
+        tx_token=tx_token,
         pending_loans=pending_loans,
         approved_loans=approved_loans,
         rejected_loans=rejected_loans,
@@ -98,7 +112,7 @@ def approve_loan(loan_id):
         flash(f'Cannot approve more than requested (UGX {loan.amount_requested:,.0f}).', 'danger')
         return redirect(url_for('finance.dashboard'))
 
-    # Recommendation + Reason from Finance
+    # Recommendation + Reason from Finance - do NOT overwrite Chair's recommendation
     recommendation = (request.form.get('recommendation') or 'Approve').strip()
     reason = (request.form.get('approval_reason') or '').strip()
 
@@ -107,12 +121,10 @@ def approve_loan(loan_id):
     loan.status = 'Approved'
     loan.date_approved = datetime.utcnow()
     loan.rejection_reason = None
-    # Store Finance recommendation in chair_* fields (already in your Loan model)
-    loan.chair_recommendation = recommendation
-    loan.chair_notes = reason
+    # Keep chair_recommendation / chair_notes as Chair left them for audit trail
     loan.date_reviewed = datetime.utcnow()
     db.session.commit()
-    flash(f'Loan #{loan.id} APPROVED for UGX {approved_amount:,.0f}. Total Due: UGX {loan.total_due:,.0f}. Recommendation: {recommendation}', 'success')
+    flash(f'Loan #{loan.id} APPROVED for UGX {approved_amount:,.0f}. Total Due: UGX {loan.total_due:,.0f}. Recommendation: {recommendation} | Reason: {reason}', 'success')
     return redirect(url_for('finance.dashboard'))
 
 @finance_bp.route('/loan/<int:loan_id>/reject', methods=['POST'])
@@ -131,9 +143,8 @@ def reject_loan(loan_id):
     loan.approved_amount = 0
     loan.rejection_reason = reason
     loan.date_approved = None
-    loan.chair_recommendation = recommendation
-    loan.chair_notes = reason
+    # Keep chair_recommendation / chair_notes as Chair left them
     loan.date_reviewed = datetime.utcnow()
     db.session.commit()
-    flash(f'Loan #{loan.id} REJECTED. Reason: {reason}', 'danger')
+    flash(f'Loan #{loan.id} REJECTED. Reason: {reason} | Finance: {recommendation}', 'danger')
     return redirect(url_for('finance.dashboard'))
