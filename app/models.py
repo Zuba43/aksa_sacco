@@ -365,50 +365,47 @@ class FineFee(db.Model):
 # ==========================================
 
 def model_to_dict(model_instance):
-  return {
-      column.name: getattr(model_instance, column.name)
-      for column in model_instance.__table__.columns
-  }
+    return {
+        column.name: getattr(model_instance, column.name)
+        for column in model_instance.__table__.columns
+    }
 
 def generic_audit_delete_listener(mapper, connection, target):
-  # Skip auditing the AuditLog table itself if it ever gets deleted
-  if isinstance(target, AuditLog):
-    return
+    # Skip auditing the AuditLog table itself
+    if isinstance(target, AuditLog):
+        return
 
-  session = Session.object_session(target)
-  if not session:
-    return
+    model_name = target.__class__.__name__
+    record_id = getattr(target, "id", None)
+    row_data = model_to_dict(target)
 
-  model_name = target.__class__.__name__
-  record_id = getattr(target, "id", None)
-  row_data = model_to_dict(target)
+    # Convert datetime/date objects to strings for JSON compatibility
+    for key, value in list(row_data.items()):
+        if hasattr(value, "isoformat"):
+            row_data[key] = value.isoformat()
 
-  # Convert datetime/date objects to strings for JSON compatibility
-  for key, value in row_data.items():
-    if hasattr(value, "isoformat"):
-      row_data[key] = value.isoformat()
+    # Safely extract who performed the deletion
+    deleted_by_user = "system"
+    try:
+        if current_user and current_user.is_authenticated:
+            deleted_by_user = getattr(current_user, "username", str(current_user.id))
+    except Exception:
+        pass
 
-  # Safely extract who performed the deletion using Flask-Login context if available
-  deleted_by_user = "system"
-  try:
-    if current_user and current_user.is_authenticated:
-      deleted_by_user = getattr(current_user, "username", str(current_user.id))
-  except Exception:
-    pass
+    # FIX: Use connection-level insert, NOT session.add()
+    # This is safe inside before_delete / flush
+    connection.execute(
+        AuditLog.__table__.insert().values(
+            model_name=model_name,
+            record_id=record_id,
+            action="DELETE",
+            deleted_data=row_data,
+            deleted_by=deleted_by_user,
+            deleted_at=datetime.utcnow(),
+        )
+    )
 
-  # Create the AuditLog model instance and add it directly to the active session
-  audit_entry = AuditLog(
-      model_name=model_name,
-      record_id=record_id,
-      action="DELETE",
-      deleted_data=row_data,
-      deleted_by=deleted_by_user,
-      deleted_at=datetime.utcnow(),
-  )
-
-  session.add(audit_entry)
-
-# CRITICAL FIX: propagate=True ensures this listens to ALL models inheriting from db.Model
+# CRITICAL FIX: propagate=True ensures this listens to ALL models
 event.listen(
     db.Model, "before_delete", generic_audit_delete_listener, propagate=True
 )
